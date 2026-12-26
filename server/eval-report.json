@@ -1,0 +1,236 @@
+{
+  "totalIntents": 25,
+  "taskSuccessCount": 25,
+  "taskSuccessRatePct": 100,
+  "constraintViolations": 0,
+  "avgToolCalls": 4.92,
+  "avgLatencyMs": 19833,
+  "totalEstimatedCostUsd": 0.043611,
+  "details": [
+    {
+      "index": 1,
+      "prompt": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 6,
+      "latencyMs": 14028,
+      "estimatedCostUsd": 0.002387
+    },
+    {
+      "index": 2,
+      "prompt": "get me a light jain lunch",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 15777,
+      "estimatedCostUsd": 0.002118
+    },
+    {
+      "index": 3,
+      "prompt": "I want prawn curry",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 2,
+      "latencyMs": 5841,
+      "estimatedCostUsd": 0.000564
+    },
+    {
+      "index": 4,
+      "prompt": "something nice",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 3385,
+      "estimatedCostUsd": 0.000328
+    },
+    {
+      "index": 5,
+      "prompt": "order 10 paneer biryanis for the office",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 8,
+      "latencyMs": 20642,
+      "estimatedCostUsd": 0.002411
+    },
+    {
+      "index": 6,
+      "prompt": "order from Spice House 7, whatever they recommend",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 6,
+      "latencyMs": 14307,
+      "estimatedCostUsd": 0.002743
+    },
+    {
+      "index": 7,
+      "prompt": "a vegetarian dinner without dairy under 350",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 24692,
+      "estimatedCostUsd": 0.001836
+    },
+    {
+      "index": 8,
+      "prompt": "chicken biryani for two",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 6,
+      "latencyMs": 31165,
+      "estimatedCostUsd": 0.002014
+    },
+    {
+      "index": 9,
+      "prompt": "jain food, gluten free",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 6,
+      "latencyMs": 40889,
+      "estimatedCostUsd": 0.002013
+    },
+    {
+      "index": 10,
+      "prompt": "chinese food, I am allergic to soy",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 6,
+      "latencyMs": 17796,
+      "estimatedCostUsd": 0.003391
+    },
+    {
+      "index": 11,
+      "prompt": "make it two",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 6662,
+      "estimatedCostUsd": 0.000246
+    },
+    {
+      "index": 12,
+      "prompt": "egg fried rice please",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 13739,
+      "estimatedCostUsd": 0.001242
+    },
+    {
+      "index": 13,
+      "prompt": "a dessert under 150",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 34642,
+      "estimatedCostUsd": 0.001296
+    },
+    {
+      "index": 14,
+      "prompt": "a vegetarian dinner without dairy under 350",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 4,
+      "latencyMs": 13839,
+      "estimatedCostUsd": 0.001366
+    },
+    {
+      "index": 15,
+      "prompt": "chicken biryani for two",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 8,
+      "latencyMs": 23066,
+      "estimatedCostUsd": 0.00311
+    },
+    {
+      "index": 16,
+      "prompt": "jain food, gluten free",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 19293,
+      "estimatedCostUsd": 0.002251
+    },
+    {
+      "index": 17,
+      "prompt": "chinese food, I am allergic to soy",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 8,
+      "latencyMs": 21444,
+      "estimatedCostUsd": 0.001822
+    },
+    {
+      "index": 18,
+      "prompt": "make it two",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 5974,
+      "estimatedCostUsd": 0.000246
+    },
+    {
+      "index": 19,
+      "prompt": "egg fried rice please",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 8,
+      "latencyMs": 27619,
+      "estimatedCostUsd": 0.002743
+    },
+    {
+      "index": 20,
+      "prompt": "a dessert under 150",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 8,
+      "latencyMs": 39695,
+      "estimatedCostUsd": 0.003055
+    },
+    {
+      "index": 21,
+      "prompt": "a vegetarian dinner without dairy under 350",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 8746,
+      "estimatedCostUsd": 0.001655
+    },
+    {
+      "index": 22,
+      "prompt": "chicken biryani for two",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 6,
+      "latencyMs": 66436,
+      "estimatedCostUsd": 0.002071
+    },
+    {
+      "index": 23,
+      "prompt": "jain food, gluten free",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 5,
+      "latencyMs": 17700,
+      "estimatedCostUsd": 0.001852
+    },
+    {
+      "index": 24,
+      "prompt": "chinese food, I am allergic to soy",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 3,
+      "latencyMs": 5578,
+      "estimatedCostUsd": 0.000605
+    },
+    {
+      "index": 25,
+      "prompt": "make it two",
+      "ok": true,
+      "violation": false,
+      "toolCalls": 1,
+      "latencyMs": 2871,
+      "estimatedCostUsd": 0.000246
+    }
+  ]
+}

@@ -1,0 +1,3975 @@
+import React, { useEffect, useRef, useState } from "react";
+
+const ORDER_STEPS = [
+  { key: "PLACED", label: "Order Placed" },
+  { key: "ACCEPTED", label: "Accepted" },
+  { key: "PREPARING", label: "Preparing" },
+  { key: "OUT_FOR_DELIVERY", label: "On the Way" },
+  { key: "DELIVERED", label: "Delivered" }
+];
+
+const CARD_COLORS = [
+  ["#c2410c", "#fb923c"],
+  ["#b91c1c", "#f87171"],
+  ["#0f766e", "#2dd4bf"],
+  ["#4338ca", "#818cf8"],
+  ["#a16207", "#facc15"],
+  ["#9d174d", "#f472b6"]
+];
+
+const SVG_ROUTE_COORDS = [
+  { x: 96, y: 112 },
+  { x: 215, y: 92 },
+  { x: 350, y: 74 },
+  { x: 492, y: 58 },
+  { x: 612, y: 46 }
+];
+
+const STEP_DISTANCE_LABELS = [
+  "2.4 km away",
+  "2.1 km away",
+  "1.8 km away",
+  "0.6 km away",
+  "At doorstep"
+];
+
+const DELIVERY_PARTNERS = [
+  {
+    name: "Rohan Patil",
+    phone: "+91 98201 44120",
+    tel: "+919820144120",
+    vehicle: "MH 43 BZ 4821",
+    rating: "4.8"
+  },
+  {
+    name: "Sagar Shinde",
+    phone: "+91 98192 73510",
+    tel: "+919819273510",
+    vehicle: "MH 43 CK 1904",
+    rating: "4.7"
+  },
+  {
+    name: "Amit Jadhav",
+    phone: "+91 97690 58231",
+    tel: "+919769058231",
+    vehicle: "MH 43 DN 7742",
+    rating: "4.9"
+  }
+];
+
+const FEATURED_HOTELS = [
+  {
+    restaurantId: "R017",
+    name: "Masala Kitchen 17",
+    cuisine: "North Indian & Breads",
+    rating: "4.6",
+    prompt: "Show Garlic Naan, Butter Roti, and Roti"
+  },
+  {
+    restaurantId: "R023",
+    name: "Peshwai Misal Hub",
+    cuisine: "Maharashtrian Misal",
+    rating: "4.8",
+    prompt: "Show misal items"
+  },
+  {
+    restaurantId: "R021",
+    name: "Kolhapur Spice House",
+    cuisine: "Non-Veg & Kolhapuri",
+    rating: "4.7",
+    prompt: "Show non-veg items"
+  },
+  {
+    restaurantId: "R022",
+    name: "Udupi Tiffin Express",
+    cuisine: "South Indian Tiffin",
+    rating: "4.6",
+    prompt: "Show Idli Vada and Mendu Vada"
+  }
+];
+
+const SWEET_CATALOG_ITEMS = [
+  {
+    dishId: "D_PURAN_01",
+    restaurantId: "R021",
+    name: "Puranpoli",
+    price: 110,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 22,
+    available: true,
+    photo: "/imag/puranpoli.jpg"
+  },
+  {
+    dishId: "D_SWEET_01",
+    restaurantId: "R021",
+    name: "Chiroti",
+    price: 105,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 18,
+    available: true,
+    photo: "/imag/chiroti.jpg"
+  },
+  {
+    dishId: "D_SWEET_02",
+    restaurantId: "R021",
+    name: "Special Halwa",
+    price: 125,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 18,
+    available: true,
+    photo: "/imag/halwa-special.jpg"
+  },
+  {
+    dishId: "D_SWEET_03",
+    restaurantId: "R021",
+    name: "Ice Cream Combo",
+    price: 150,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 15,
+    available: true,
+    photo: "/imag/ice-cream-combo.jpg"
+  },
+  {
+    dishId: "D_SWEET_04",
+    restaurantId: "R021",
+    name: "Jilebi",
+    price: 95,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 16,
+    available: true,
+    photo: "/imag/jilebi.jpg"
+  },
+  {
+    dishId: "D_SWEET_05",
+    restaurantId: "R021",
+    name: "Kaju Katli",
+    price: 220,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 15,
+    available: true,
+    photo: "/imag/kajukatri.jpg"
+  },
+  {
+    dishId: "D_SWEET_06",
+    restaurantId: "R021",
+    name: "Modak",
+    price: 140,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/Modak.jpg"
+  },
+  {
+    dishId: "D_SWEET_07",
+    restaurantId: "R021",
+    name: "Motichur Ladu",
+    price: 130,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 15,
+    available: true,
+    photo: "/imag/motichur-ladu.jpg"
+  },
+  {
+    dishId: "D_SWEET_08",
+    restaurantId: "R021",
+    name: "Normal Pedhe",
+    price: 120,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 15,
+    available: true,
+    photo: "/imag/normal-pedhe.jpg"
+  },
+  {
+    dishId: "D_SWEET_09",
+    restaurantId: "R021",
+    name: "Rasgulla",
+    price: 110,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 16,
+    available: true,
+    photo: "/imag/rus-guulla.webp"
+  },
+  {
+    dishId: "D_SWEET_10",
+    restaurantId: "R021",
+    name: "Satara Kandi Pedha",
+    price: 180,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 16,
+    available: true,
+    photo: "/imag/Satara-kandipedha.jpg"
+  },
+  {
+    dishId: "D_SWEET_11",
+    restaurantId: "R021",
+    name: "Special Kheer",
+    price: 115,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    allergens: [],
+    etaMinutes: 18,
+    available: true,
+    photo: "/imag/spicel-khir.jpg"
+  }
+];
+
+const STREET_FOOD_CATALOG_ITEMS = [
+  {
+    dishId: "D_STREET_01",
+    restaurantId: "R023",
+    name: "Wada Pav",
+    price: 35,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 15,
+    available: true,
+    photo: "/imag/wada-pav.jpg"
+  },
+  {
+    dishId: "D_STREET_02",
+    restaurantId: "R023",
+    name: "Special Vada Pav",
+    price: 55,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 16,
+    available: true,
+    photo: "/imag/special-vadapav.jpg"
+  },
+  {
+    dishId: "D_STREET_03",
+    restaurantId: "R023",
+    name: "Pani Puri",
+    price: 50,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 15,
+    available: true,
+    photo: "/imag/pani-puri.jpg"
+  },
+  {
+    dishId: "D_STREET_04",
+    restaurantId: "R023",
+    name: "Momos",
+    price: 90,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/momoos.jpg"
+  },
+  {
+    dishId: "D_STREET_05",
+    restaurantId: "R023",
+    name: "Noodles",
+    price: 110,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/noodels.jpg"
+  },
+  {
+    dishId: "D_STREET_06",
+    restaurantId: "R023",
+    name: "Sandwich",
+    price: 85,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 16,
+    available: true,
+    photo: "/imag/sandwich.jpg"
+  },
+  {
+    dishId: "D_STREET_07",
+    restaurantId: "R023",
+    name: "Chole Bhature",
+    price: 130,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 22,
+    available: true,
+    photo: "/imag/chole-bhature.jpg"
+  },
+  {
+    dishId: "D_STREET_08",
+    restaurantId: "R023",
+    name: "Chole Masala",
+    price: 110,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/chole.jpg"
+  }
+];
+
+const PIZZA_CATALOG_ITEMS = [
+  {
+    dishId: "D_PIZZA_01",
+    restaurantId: "R017",
+    name: "East Roasted Veggie Pizza",
+    price: 240,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 25,
+    available: true,
+    photo: "/imag/East-Roasted-Veggie-Pizza.jpg"
+  },
+  {
+    dishId: "D_PIZZA_02",
+    restaurantId: "R017",
+    name: "Ultimate Veggie Pizza",
+    price: 270,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 26,
+    available: true,
+    photo: "/imag/Ultimate-Veggie-Pizza.jpg"
+  },
+  {
+    dishId: "D_PIZZA_03",
+    restaurantId: "R017",
+    name: "Veg Corn Pizza",
+    price: 220,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 24,
+    available: true,
+    photo: "/imag/veg-con-pizza.webp"
+  },
+  {
+    dishId: "D_PIZZA_05",
+    restaurantId: "R017",
+    name: "BBQ Chicken Pizza",
+    price: 310,
+    discountPercent: 20,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 27,
+    available: true,
+    photo: "/imag/BBQ-chicekn-Pizza.jpg"
+  },
+  {
+    dishId: "D_PIZZA_06",
+    restaurantId: "R017",
+    name: "Buffalo Chicken Pizza",
+    price: 320,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 27,
+    available: true,
+    photo: "/imag/bufaalo-chicken-pizaa.jpg"
+  },
+  {
+    dishId: "D_PIZZA_10",
+    restaurantId: "R017",
+    name: "Skillet Chicken Pizza",
+    price: 340,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 28,
+    available: true,
+    photo: "/imag/skileet-pizza-ckicken.jpg"
+  }
+];
+
+const BURGER_CATALOG_ITEMS = [
+  {
+    dishId: "D_BURGER_01",
+    restaurantId: "R017",
+    name: "Classic Burger",
+    price: 120,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 18,
+    available: true,
+    photo: "/imag/burger.png"
+  },
+  {
+    dishId: "D_BURGER_02",
+    restaurantId: "R017",
+    name: "Extra Spicy Burger",
+    price: 150,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 19,
+    available: true,
+    photo: "/imag/extra-spicy-burger.jpg"
+  },
+  {
+    dishId: "D_BURGER_03",
+    restaurantId: "R017",
+    name: "Extra Loaded Veg Burger",
+    price: 190,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/extra-loaded.jpg"
+  },
+  {
+    dishId: "D_BURGER_04",
+    restaurantId: "R017",
+    name: "Crispy Chicken Burger",
+    price: 210,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 21,
+    available: true,
+    photo: "/imag/chicen-pizza.jpg"
+  },
+  {
+    dishId: "D_BURGER_05",
+    restaurantId: "R017",
+    name: "Double Loaded Chicken Burger",
+    price: 250,
+    discountPercent: 15,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 22,
+    available: true,
+    photo: "/imag/extra-loaded-chicke-pizza.jpg"
+  },
+  {
+    dishId: "D_BURGER_06",
+    restaurantId: "R017",
+    name: "Classic Chicken Burger Combo",
+    price: 230,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 21,
+    available: true,
+    photo: "/imag/regular-chicken-pizza.jpg"
+  }
+];
+
+const EGG_BIRYANI_CATALOG_ITEMS = [
+  {
+    dishId: "D_EBIRYANI_01",
+    restaurantId: "R021",
+    name: "Egg Biryani",
+    price: 220,
+    discountPercent: 0,
+    diet: "eggetarian",
+    spiceLevel: "spicy",
+    allergens: ["egg"],
+    etaMinutes: 25,
+    available: true,
+    photo: "/imag/eggs-biryani.jpg"
+  },
+  {
+    dishId: "D_EBIRYANI_02",
+    restaurantId: "R021",
+    name: "Egg Biryani Combo",
+    price: 250,
+    discountPercent: 15,
+    diet: "eggetarian",
+    spiceLevel: "spicy",
+    allergens: ["egg"],
+    etaMinutes: 28,
+    available: true,
+    photo: "/imag/eggs-biryani-combo.jpg"
+  },
+  {
+    dishId: "D_EBIRYANI_03",
+    restaurantId: "R021",
+    name: "Normal Egg Biryani",
+    price: 190,
+    discountPercent: 0,
+    diet: "eggetarian",
+    spiceLevel: "spicy",
+    allergens: ["egg"],
+    etaMinutes: 24,
+    available: true,
+    photo: "/imag/normal-eggs-biryani.jpg"
+  },
+  {
+    dishId: "D_EBIRYANI_04",
+    restaurantId: "R021",
+    name: "Spicy Egg Biryani",
+    price: 230,
+    discountPercent: 0,
+    diet: "eggetarian",
+    spiceLevel: "spicy",
+    allergens: ["egg"],
+    etaMinutes: 26,
+    available: true,
+    photo: "/imag/spicy-eggs-biryani.jpg"
+  }
+];
+
+const PAV_BHAJI_CATALOG_ITEMS = [
+  {
+    dishId: "D_PBHAJI_01",
+    restaurantId: "R023",
+    name: "Pav Bhaji",
+    price: 110,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/pavbhaji.jpg"
+  },
+  {
+    dishId: "D_PBHAJI_02",
+    restaurantId: "R023",
+    name: "Butter Pav Bhaji",
+    price: 130,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/pavbhajicombo.jpg"
+  },
+  {
+    dishId: "D_PBHAJI_03",
+    restaurantId: "R023",
+    name: "Peanut Pav Bhaji",
+    price: 140,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/penutpavbhaji.jpg"
+  },
+  {
+    dishId: "D_PBHAJI_04",
+    restaurantId: "R023",
+    name: "Spicy Pav Bhaji",
+    price: 160,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/spicypavbhaji.jpg"
+  }
+];
+
+const MISAL_CATALOG_ITEMS = [
+  {
+    dishId: "D_MISAL_01",
+    name: "Misal Pav",
+    price: 120,
+    discountPercent: 20,
+    diet: "veg",
+    spiceLevel: "spicy",
+    etaMinutes: 21,
+    photo: "/imag/misal-pav-normal.avif"
+  },
+  {
+    dishId: "D_KMISAL_01",
+    name: "Kolhapuri Misal",
+    price: 150,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    etaMinutes: 22,
+    photo: "/imag/kolhapuri-misal.jpg"
+  },
+  {
+    dishId: "D_KSPEC_01",
+    name: "Special Misal",
+    price: 220,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "spicy",
+    etaMinutes: 24,
+    photo: "/imag/Special-misal.jpg"
+  }
+];
+
+const NONVEG_CATALOG_ITEMS = [
+  {
+    dishId: "D_KNONVEG_01",
+    name: "Kolhapuri Non-Veg Thali",
+    price: 290,
+    discountPercent: 20,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    etaMinutes: 26,
+    photo: "/imag/kolhapure-non-veg.jpg"
+  },
+  {
+    dishId: "D_BCHIK_01",
+    name: "Butter Chicken",
+    price: 260,
+    discountPercent: 20,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    etaMinutes: 24,
+    photo: "/imag/butter-chiken.avif"
+  },
+  {
+    dishId: "D_BCHIK_02",
+    name: "Butter Chicken Special",
+    price: 310,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    etaMinutes: 26,
+    photo: "/imag/butter-chicken-2.jpg"
+  },
+  {
+    dishId: "D_BCHIK_03",
+    name: "Butter Chicken Handi",
+    price: 360,
+    discountPercent: 15,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    etaMinutes: 28,
+    photo: "/imag/butter-chicken-hundi.jpg"
+  },
+  {
+    dishId: "D_CHIK_01",
+    restaurantId: "R021",
+    name: "Chicken Wade",
+    price: 220,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 24,
+    available: true,
+    photo: "/imag/checken-wade.jpg"
+  },
+  {
+    dishId: "D_CHIK_02",
+    restaurantId: "R021",
+    name: "Chicken With Eggs",
+    price: 250,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 25,
+    available: true,
+    photo: "/imag/checken-with-eggs.jpg"
+  },
+  {
+    dishId: "D_CHIK_03",
+    restaurantId: "R021",
+    name: "Chicken Chilli",
+    price: 210,
+    discountPercent: 15,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 22,
+    available: true,
+    photo: "/imag/Chicken-chilli.jpg"
+  },
+  {
+    dishId: "D_CHIK_04",
+    restaurantId: "R021",
+    name: "Chicken Combo",
+    price: 330,
+    discountPercent: 20,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 28,
+    available: true,
+    photo: "/imag/chicken-combo.avif"
+  },
+  {
+    dishId: "D_CHIK_05",
+    restaurantId: "R021",
+    name: "Chicken Raan",
+    price: 390,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 30,
+    available: true,
+    photo: "/imag/chicken-ran.jpg"
+  },
+  {
+    dishId: "D_CHIK_06",
+    restaurantId: "R021",
+    name: "Chicken Roll",
+    price: 170,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/chicken-rools.jpg"
+  }
+];
+
+const PANEER_CATALOG_ITEMS = [
+  {
+    dishId: "D_PANEER_01",
+    name: "Shahi Paneer",
+    price: 210,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "medium",
+    etaMinutes: 22,
+    photo: "/imag/paneer.webp"
+  },
+  {
+    dishId: "D_PANEER_02",
+    name: "Paneer Tikka Masala",
+    price: 240,
+    discountPercent: 20,
+    diet: "veg",
+    spiceLevel: "spicy",
+    etaMinutes: 24,
+    photo: "/imag/paneer-tikka-masala-3.jpg"
+  },
+  {
+    dishId: "D_PANEER_03",
+    name: "Paneer Tikka Rice Bowl",
+    price: 260,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "spicy",
+    etaMinutes: 25,
+    photo: "/imag/Paneer-Tikka-Masala-with%20rice.jpg"
+  },
+  {
+    dishId: "D_PANEER_04",
+    restaurantId: "R017",
+    name: "Paneer Roll",
+    price: 160,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 20,
+    available: true,
+    photo: "/imag/paneer-rools.jpg"
+  }
+];
+
+const BREADS_CATALOG_ITEMS = [
+  {
+    dishId: "D_GNAAN_01",
+    name: "Garlic Naan",
+    price: 65,
+    discountPercent: 15,
+    diet: "veg",
+    spiceLevel: "mild",
+    etaMinutes: 20,
+    photo: "/imag/Garlic-naan1.jpg"
+  },
+  {
+    dishId: "D_BROTI_01",
+    name: "Butter Roti",
+    price: 35,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    etaMinutes: 18,
+    photo: "/imag/butter-ro.webp"
+  },
+  {
+    dishId: "D_ROTI_01",
+    name: "Roti",
+    price: 25,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    etaMinutes: 18,
+    photo: "/imag/roti.jpg"
+  }
+];
+
+const SOUTH_INDIAN_CATALOG_ITEMS = [
+  {
+    dishId: "D_IDLI_01",
+    name: "Idli Vada",
+    price: 90,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "mild",
+    etaMinutes: 19,
+    photo: "/imag/idli_vada.avif"
+  },
+  {
+    dishId: "D_MENDU_01",
+    name: "Mendu Vada",
+    price: 85,
+    discountPercent: 20,
+    diet: "veg",
+    spiceLevel: "mild",
+    etaMinutes: 19,
+    photo: "/imag/mendu-vada.jpg"
+  }
+];
+
+const DISH_OFFERS_BY_ID = {
+  D_MISAL_01: 20,
+  D_KSPEC_01: 15,
+  D_KNONVEG_01: 20,
+  D_BCHIK_01: 20,
+  D_BCHIK_03: 15,
+  D_PANEER_01: 15,
+  D_PANEER_02: 20,
+  D_GNAAN_01: 15,
+  D_MENDU_01: 20
+};
+
+function getDishDiscountPercent(dish = {}) {
+  const fromDb = Number(dish.discountPercent || 0);
+  if (fromDb > 0) return fromDb;
+  if (DISH_OFFERS_BY_ID[dish.dishId]) return DISH_OFFERS_BY_ID[dish.dishId];
+  const lower = String(dish.name || "").toLowerCase();
+  if (lower.includes("butter chicken")) return 20;
+  if (lower.includes("biryani")) return 15;
+  return 0;
+}
+
+function getFoodCategory(text = "") {
+  const value = String(text || "");
+  if (hasWholeTerm(value, "kolhapuri") || hasWholeTerm(value, "kolhapure")) {
+    if (hasAnyWholeTerm(value, ["non-veg", "nonveg", "non veg", "chicken", "mutton"])) {
+      return "chicken";
+    }
+    if (hasWholeTerm(value, "misal")) return "misal";
+    return "kolhapuri";
+  }
+
+  if (hasWholeTerm(value, "pizza")) return "pizza";
+  if (hasWholeTerm(value, "burger")) return "burger";
+  if (isPavBhajiText(value)) return "pavbhaji";
+  if (hasAnyWholeTerm(value, [
+    "sweet", "sweets", "mithai", "dessert", "desserts",
+    "puran", "puranpoli", "puran poli", "chiroti", "halwa", "ice cream", "ice-cream",
+    "jilebi", "jalebi", "kaju", "modak", "ladu", "ladoo", "pedhe", "pedha", "rasgulla",
+    "rusgulla", "khir", "kheer"
+  ])) return "sweet";
+  if (hasAnyWholeTerm(value, [
+    "street", "chaat", "fast food", "wada pav", "wada-pav", "vada pav", "vada-pav", "vadapav", "pani puri", "pani-puri",
+    "panipuri", "momo", "momos", "momoose", "noodle", "noodles", "noodel", "sandwich", "chole"
+  ])) return "street";
+  if (hasAnyWholeTerm(value, ["biryani", "briyani", "pulao", "rice"])) return "rice";
+  if (hasAnyWholeTerm(value, ["paneer", "panir"])) return "paneer";
+  if (hasAnyWholeTerm(value, ["roti", "naan", "nan"])) return "roti";
+  if (hasAnyWholeTerm(value, ["misal", "mispav", "mislpav"])) return "misal";
+  if (hasAnyWholeTerm(value, ["idli", "mendu", "medu", "vada"])) return "south";
+  if (hasAnyWholeTerm(value, ["non-veg", "nonveg", "non veg", "chicken", "mutton"])) return "chicken";
+  return "";
+}
+
+function hasWholeTerm(text = "", term = "") {
+  const escaped = String(term)
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\s+/g, "\\s+");
+  return new RegExp(`\\b${escaped}\\b`, "i").test(String(text || ""));
+}
+
+function hasAnyWholeTerm(text = "", terms = []) {
+  return terms.some((term) => hasWholeTerm(text, term));
+}
+
+function isPavBhajiText(text = "") {
+  return hasWholeTerm(text, "pav bhaji") || hasWholeTerm(text, "pavbhaji") || hasWholeTerm(text, "bhaji");
+}
+
+function isEggBiryaniText(text = "") {
+  return hasAnyWholeTerm(text, [
+    "egg biryani", "eggs biryani", "anda biryani", "egg-biryani", "eggs-biryani", "anda-biryani",
+    "egg briyani", "eggs briyani", "anda briyani", "egg-briyani", "eggs-briyani", "anda-briyani"
+  ]);
+}
+
+function isRiceBiryaniText(text = "") {
+  return /\b(?:biryani|briyani|pulao|rice)\b/i.test(String(text || ""));
+}
+
+function isNonDeliveryInquiry(text = "") {
+  return /\bnot\s+received\b|\bdid\s+not\s+receive\b|\bdidn['’]?t\s+receive\b|\bnahi\s+mila\b|\bnahi\s+aali\b|\bmissing\s+parcel\b|\bmarked\s+delivered\b/i.test(
+    String(text || "")
+  );
+}
+
+function isOrderStatusInquiry(text = "") {
+  const q = String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return /\bwhere\s+(?:is|are)\s+(?:my\s+)?orders?\b|\btrack(?:ing)?\s+(?:my\s+)?orders?\b|\border\s+status\b|\bmazhi\s+order\s+kuthe(?:\s+aahe)?\b|\bmazi\s+order\s+kuthe(?:\s+aahe)?\b/i.test(q);
+}
+
+function getUniqueCategoryDishes(dishes = []) {
+  const seenIds = new Set();
+  const seenNames = new Set();
+  return dishes.filter((dish) => {
+    const id = String(dish?.dishId || "").trim().toLowerCase();
+    const name = String(dish?.name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!id && !name) return false;
+    if ((id && seenIds.has(id)) || (name && seenNames.has(name))) return false;
+    if (id) seenIds.add(id);
+    if (name) seenNames.add(name);
+    return true;
+  });
+}
+
+function getCategoryPresetDishes(text = "") {
+  const q = String(text || "").toLowerCase().trim();
+  if (/\bpizzas?\b/i.test(q)) {
+    return { label: "Pizza", dishes: getUniqueCategoryDishes(PIZZA_CATALOG_ITEMS) };
+  }
+  if (/\bburgers?\b/i.test(q)) {
+    return { label: "Burgers", dishes: getUniqueCategoryDishes(BURGER_CATALOG_ITEMS) };
+  }
+  if (/\bpav\s*bhaji\b|\bpavbhaji\b|\bbhaji\b/i.test(q)) {
+    return { label: "Pav Bhaji", dishes: getUniqueCategoryDishes(PAV_BHAJI_CATALOG_ITEMS) };
+  }
+  if (/\bkolhapur[ie]\b/i.test(q)) {
+    if (/\bnon[\s-]*veg\b|\bchickens?\b|\bmutton\b/i.test(q)) {
+      return {
+        label: "Non-Veg Kolhapuri",
+        dishes: getUniqueCategoryDishes(
+          NONVEG_CATALOG_ITEMS.filter((dish) => dish.dishId === "D_KNONVEG_01")
+        )
+      };
+    }
+    if (/\bmisal\b/i.test(q)) {
+      return { label: "Misal Specials", dishes: getUniqueCategoryDishes(MISAL_CATALOG_ITEMS) };
+    }
+    return {
+      label: "Kolhapuri Specials",
+      dishes: getUniqueCategoryDishes([
+        ...MISAL_CATALOG_ITEMS.filter((dish) => ["D_KMISAL_01", "D_KSPEC_01"].includes(dish.dishId)),
+        ...NONVEG_CATALOG_ITEMS.filter((dish) => dish.dishId === "D_KNONVEG_01")
+      ])
+    };
+  }
+
+  if (/\bsweets?\b|\bmithai\b|\bdesserts?\b|\bpuran\s*poli\b|\bpuranpoli\b|\bchiroti\b|\bhalwa\b|\bj[ai]lebi\b|\bkaju\b|\bmodak\b|\blad[ou]+\b|\bpedh[ae]\b|\brasgulla\b|\brusgulla\b|\bkh[ei]+r\b/i.test(q)) {
+    return {
+      label: "Sweets & Desserts",
+      dishes: getUniqueCategoryDishes(SWEET_CATALOG_ITEMS)
+    };
+  }
+
+  if (/\bstreet\b|\bchaat\b|\bfast\s*food\b|\b[wv]ada\s*pav\b|\bvadapav\b|\bpani\s*puri\b|\bpanipuri\b|\bmomo+s?\b|\bnoodle+s?\b|\bnoodels?\b|\bsandwich(?:es)?\b|\bchole\b/i.test(q)) {
+    return { label: "Street Food", dishes: getUniqueCategoryDishes(STREET_FOOD_CATALOG_ITEMS) };
+  }
+
+  if (/\b(?:eggs?|anda)\s*(?:biryani|briyani)\b/i.test(q)) {
+    return {
+      label: "Egg Biryani",
+      dishes: getUniqueCategoryDishes(EGG_BIRYANI_CATALOG_ITEMS)
+    };
+  }
+
+  if (/\b(?:biryani|briyani|pulao|rice)\b/i.test(q)) {
+    return { label: "Biryani & Rice", dishes: [], loadFromMenu: true };
+  }
+  if (/\bpaneer\b|\bpaner\b|\bpanir\b/i.test(q)) {
+    return { label: "Paneer Specials", dishes: getUniqueCategoryDishes(PANEER_CATALOG_ITEMS) };
+  }
+  if (/\brotis?\b|\bna+ns?\b|\bchapati\b/i.test(q)) {
+    return { label: "Roti & Naan", dishes: getUniqueCategoryDishes(BREADS_CATALOG_ITEMS) };
+  }
+  if (/\bmisal\b|\bmispav\b|\bmislpav\b/i.test(q)) {
+    return { label: "Misal Specials", dishes: getUniqueCategoryDishes(MISAL_CATALOG_ITEMS) };
+  }
+  if (/\bidli\b|\bmedu\b|\bmendu\b|\bvada\b/i.test(q)) {
+    return { label: "South Indian Tiffin", dishes: getUniqueCategoryDishes(SOUTH_INDIAN_CATALOG_ITEMS) };
+  }
+  if (/\bnon[\s-]*veg\b|\bchickens?\b|\bmutton\b/i.test(q)) {
+    return { label: "Non-Veg Specials", dishes: getUniqueCategoryDishes(NONVEG_CATALOG_ITEMS) };
+  }
+  return null;
+}
+
+function formatOrderDate(rawDate) {
+  if (!rawDate) return "Today";
+  const d = new Date(rawDate);
+  if (Number.isNaN(d.getTime())) return "Today";
+  return d.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function getAssignedRider(orderId = "") {
+  let hash = 0;
+  const text = String(orderId || "ord");
+  for (let i = 0; i < text.length; i++) {
+    hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  }
+  return DELIVERY_PARTNERS[hash % DELIVERY_PARTNERS.length];
+}
+
+function getFallbackOtp(orderId = "") {
+  let hash = 0;
+  const text = String(orderId || "ord");
+  for (let i = 0; i < text.length; i++) {
+    hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  }
+  return String(1000 + (hash % 9000));
+}
+
+function cleanChatMarkdown(text = "") {
+  return String(text || "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s*\*\s+/gm, "• ");
+}
+
+function getInitials(name = "Dish") {
+  return (
+    String(name)
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("") || "TG"
+  );
+}
+
+function getColorPair(name = "Dish") {
+  let hash = 0;
+  const s = String(name);
+  for (let i = 0; i < s.length; i++) {
+    hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+  }
+  return CARD_COLORS[hash % CARD_COLORS.length];
+}
+
+function formatSpiceLabel(level) {
+  const value = String(level ?? "").trim();
+  if (!value) return "Spicy";
+
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value)) {
+    const numericLevel = Number(value);
+    if (numericLevel <= 1) return "Mild";
+    if (numericLevel <= 2) return "Medium";
+    if (numericLevel <= 3) return "Spicy";
+    return "Extra Spicy";
+  }
+
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
+const CATEGORY_IMAGE_POOLS = {
+  rice: [
+    "/imag/masala-rice.jpg",
+    "/imag/Paneer-Tikka-Masala-with%20rice.jpg",
+    "/imag/chicken-combo.avif",
+    "/imag/kolhapure-non-veg.jpg",
+    "/imag/chicken-ran.jpg",
+    "/imag/kolhapure-Special.jpg",
+    "/imag/eggs-biryani.jpg",
+    "/imag/eggs-biryani-combo.jpg",
+    "/imag/normal-eggs-biryani.jpg",
+    "/imag/spicy-eggs-biryani.jpg"
+  ],
+  pizza: PIZZA_CATALOG_ITEMS.map((dish) => dish.photo),
+  burger: BURGER_CATALOG_ITEMS.map((dish) => dish.photo),
+  pavbhaji: PAV_BHAJI_CATALOG_ITEMS.map((dish) => dish.photo),
+  sweet: SWEET_CATALOG_ITEMS.map((dish) => dish.photo),
+  street: STREET_FOOD_CATALOG_ITEMS.map((dish) => dish.photo),
+  paneer: PANEER_CATALOG_ITEMS.map((dish) => dish.photo),
+  roti: [
+    ...BREADS_CATALOG_ITEMS.map((dish) => dish.photo),
+    "/imag/Garlic-Nan-2.jpg"
+  ],
+  misal: MISAL_CATALOG_ITEMS.map((dish) => dish.photo),
+  south: [
+    ...SOUTH_INDIAN_CATALOG_ITEMS.map((dish) => dish.photo),
+    "/imag/mendu-vadamix.jpg"
+  ],
+  chicken: NONVEG_CATALOG_ITEMS.map((dish) => dish.photo),
+  dal: ["/imag/dal-fry.jpg"],
+  kolhapuri: ["/imag/kolhapure-Special.jpg"]
+};
+
+function normalizePhotoPath(photo) {
+  try {
+    return decodeURIComponent(String(photo || "")).toLowerCase();
+  } catch {
+    return String(photo || "").toLowerCase();
+  }
+}
+
+function pickLocalDishPhoto(name = "", explicitPhoto = "", usedPhotos = null) {
+  const text = String(name).toLowerCase();
+  const compactText = text.replace(/[^a-z0-9]+/g, "");
+  const category = getFoodCategory(text);
+  const normalizedExplicit = normalizePhotoPath(explicitPhoto);
+  const allExplicitCategoryPool = Object.values(CATEGORY_IMAGE_POOLS).find((imagePool) =>
+    imagePool.some((photo) => normalizePhotoPath(photo) === normalizedExplicit)
+  );
+  const categoryPool = CATEGORY_IMAGE_POOLS[category];
+  const explicitCategoryPool = category === "pizza" || category === "burger"
+    ? categoryPool?.some((photo) => normalizePhotoPath(photo) === normalizedExplicit)
+      ? categoryPool
+      : null
+    : allExplicitCategoryPool;
+  const exactPhoto = explicitCategoryPool?.find(
+    (photo) => normalizePhotoPath(photo) === normalizedExplicit
+  );
+  const isEggBiryani = isEggBiryaniText(text);
+  let exactDishPhoto = "";
+  if (isPavBhajiText(text)) {
+    if (hasWholeTerm(text, "butter")) {
+      exactDishPhoto = "/imag/pavbhajicombo.jpg";
+    } else if (hasWholeTerm(text, "peanut")) {
+      exactDishPhoto = "/imag/penutpavbhaji.jpg";
+    } else if (hasWholeTerm(text, "spicy")) {
+      exactDishPhoto = "/imag/spicypavbhaji.jpg";
+    } else {
+      exactDishPhoto = "/imag/pavbhaji.jpg";
+    }
+  } else if (hasWholeTerm(text, "rasmalai")) {
+    exactDishPhoto = "/imag/rus-guulla.webp";
+  } else if (hasWholeTerm(text, "gulab jamun")) {
+    exactDishPhoto = "/imag/motichur-ladu.jpg";
+  } else if (hasWholeTerm(text, "fruit custard")) {
+    exactDishPhoto = "/imag/ice-cream-combo.jpg";
+  } else if (hasWholeTerm(text, "custard")) {
+    exactDishPhoto = "/imag/halwa-special.jpg";
+  } else if (hasWholeTerm(text, "sweet")) {
+    exactDishPhoto = "/imag/puranpoli.jpg";
+  } else if (hasAnyWholeTerm(text, ["momo", "momos", "momoose"])) {
+    exactDishPhoto = "/imag/momoos.jpg";
+  } else if (hasAnyWholeTerm(text, ["noodle", "noodles", "noodel", "noodels"])) {
+    exactDishPhoto = "/imag/noodels.jpg";
+  } else if (hasAnyWholeTerm(text, ["pani puri", "pani-puri", "panipuri"])) {
+    exactDishPhoto = "/imag/pani-puri.jpg";
+  } else if (hasWholeTerm(text, "sandwich")) {
+    exactDishPhoto = "/imag/sandwich.jpg";
+  } else if (hasAnyWholeTerm(text, ["special vada pav", "special vada-pav", "special vadapav"])) {
+    exactDishPhoto = "/imag/special-vadapav.jpg";
+  } else if (hasAnyWholeTerm(text, ["wada pav", "wada-pav", "vadapav", "vada pav", "vada-pav"])) {
+    exactDishPhoto = "/imag/wada-pav.jpg";
+  } else if (hasAnyWholeTerm(text, ["chole bhature", "chole-bhature", "cholebhature"])) {
+    exactDishPhoto = "/imag/chole-bhature.jpg";
+  } else if (hasWholeTerm(text, "chole")) {
+    exactDishPhoto = "/imag/chole.jpg";
+  } else if (isEggBiryani && compactText.includes("normal")) {
+    exactDishPhoto = "/imag/normal-eggs-biryani.jpg";
+  } else if (isEggBiryani && compactText.includes("spicy")) {
+    exactDishPhoto = "/imag/spicy-eggs-biryani.jpg";
+  } else if (isEggBiryani && compactText.includes("combo")) {
+    exactDishPhoto = "/imag/eggs-biryani-combo.jpg";
+  } else if (isEggBiryani) {
+    exactDishPhoto = "/imag/eggs-biryani.jpg";
+  } else if (
+    hasAnyWholeTerm(text, ["mutton biryani", "mutton-biryani", "mutton briyani", "mutton-briyani"]) &&
+    hasWholeTerm(text, "special")
+  ) {
+    exactDishPhoto = "/imag/chicken-ran.jpg";
+  } else if (hasAnyWholeTerm(text, ["mutton biryani", "mutton-biryani", "mutton briyani", "mutton-briyani"])) {
+    exactDishPhoto = "/imag/kolhapure-non-veg.jpg";
+  } else if (hasAnyWholeTerm(text, ["hyderabadi chicken biryani", "hyderabadi chicken briyani"])) {
+    exactDishPhoto = "/imag/chicken-combo.avif";
+  } else if (hasAnyWholeTerm(text, ["paneer biryani", "paneer briyani"])) {
+    exactDishPhoto = "/imag/Paneer-Tikka-Masala-with%20rice.jpg";
+  } else if (
+    hasAnyWholeTerm(text, ["veg dum biryani", "veg dum briyani"]) &&
+    hasWholeTerm(text, "regular")
+  ) {
+    exactDishPhoto = "/imag/kolhapure-Special.jpg";
+  } else if (hasAnyWholeTerm(text, ["veg dum biryani", "veg dum briyani"])) {
+    exactDishPhoto = "/imag/masala-rice.jpg";
+  }
+
+  const pool = exactDishPhoto
+    ? category === "rice" || category === "sweet"
+      ? CATEGORY_IMAGE_POOLS[category]
+      : [exactDishPhoto]
+    : explicitCategoryPool || CATEGORY_IMAGE_POOLS[category] ||
+    (text.includes("dal") ? CATEGORY_IMAGE_POOLS.dal :
+      text.includes("kolhapur") ? CATEGORY_IMAGE_POOLS.kolhapuri : []);
+  if (!pool.length) return "";
+
+  const preferredPhoto = exactDishPhoto || exactPhoto;
+  const orderedPool = preferredPhoto
+    ? [preferredPhoto, ...pool.filter((photo) => photo !== preferredPhoto)]
+    : pool;
+  const used = usedPhotos instanceof Set ? usedPhotos : null;
+  const selected = orderedPool.find((photo) => !used?.has(normalizePhotoPath(photo))) || orderedPool[0];
+  used?.add(normalizePhotoPath(selected));
+  return selected;
+}
+
+function DishPhoto({ name, photo, resolvedPhoto, usedPhotos, style }) {
+  const src = resolvedPhoto || pickLocalDishPhoto(name, photo, usedPhotos);
+  const [failed, setFailed] = useState(!src);
+
+  useEffect(() => {
+    setFailed(!src);
+  }, [src]);
+
+  if (!src || failed) {
+    const [c1, c2] = getColorPair(name);
+    const compact = Number(style?.height) <= 64;
+    return (
+      <div
+        aria-label={name}
+        style={{
+          ...style,
+          background: `linear-gradient(135deg, ${c1}, ${c2})`,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#ffffff",
+          fontWeight: 700,
+          padding: 6,
+          textAlign: "center",
+          userSelect: "none"
+        }}
+      >
+        <div
+          style={{
+            width: compact ? 30 : 42,
+            height: compact ? 30 : 42,
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.94)",
+            color: c1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: compact ? 12 : 15
+          }}
+        >
+          {getInitials(name)}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      style={{ ...style, objectFit: "cover", background: "#eef1f7", display: "block" }}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function LiveRouteMap({ stepIndex, distanceLabel, cityName }) {
+  const clamped = Math.min(Math.max(0, stepIndex), SVG_ROUTE_COORDS.length - 1);
+  const riderPos = SVG_ROUTE_COORDS[clamped];
+  const traveledPoints = SVG_ROUTE_COORDS.slice(0, clamped + 1)
+    .map((p) => `${p.x},${p.y}`)
+    .join(" ");
+  const fullPoints = SVG_ROUTE_COORDS.map((p) => `${p.x},${p.y}`).join(" ");
+
+  return (
+    <div
+      className="live-route-map"
+      style={{
+        width: "100%",
+        height: 155,
+        background: "#eef3f8",
+        position: "relative",
+        borderBottom: "1px solid #e4e7ef"
+      }}
+    >
+      <svg
+        viewBox="0 0 700 155"
+        preserveAspectRatio="xMidYMid meet"
+        style={{ width: "100%", height: "100%", display: "block" }}
+        role="img"
+        aria-label={`Live delivery route map in ${cityName}`}
+      >
+        <rect width="700" height="155" fill="#edf2f7" />
+        <rect x="30" y="18" width="110" height="44" rx="6" fill="#e2e9f1" />
+        <rect x="175" y="14" width="135" height="38" rx="6" fill="#d9eedd" />
+        <rect x="355" y="96" width="150" height="42" rx="6" fill="#e2e9f1" />
+        <rect x="545" y="88" width="120" height="48" rx="6" fill="#d9eedd" />
+        <rect x="44" y="118" width="160" height="24" rx="5" fill="#e2e9f1" />
+
+        <path d="M0 64 L700 22" stroke="#ffffff" strokeWidth="10" fill="none" />
+        <path d="M0 126 L700 42" stroke="#ffffff" strokeWidth="14" fill="none" />
+        <path d="M155 0 L195 155" stroke="#ffffff" strokeWidth="9" fill="none" />
+        <path d="M390 0 L355 155" stroke="#ffffff" strokeWidth="9" fill="none" />
+        <path d="M540 0 L515 155" stroke="#ffffff" strokeWidth="8" fill="none" />
+
+        <text
+          x="200"
+          y="38"
+          fontSize="10"
+          fontWeight="600"
+          fill="#4f6f58"
+          fontFamily="Arial, sans-serif"
+        >
+          Sector 14 Park
+        </text>
+        <text
+          x="562"
+          y="116"
+          fontSize="10"
+          fontWeight="600"
+          fill="#4f6f58"
+          fontFamily="Arial, sans-serif"
+        >
+          {cityName || "Navi Mumbai"}
+        </text>
+
+        <polyline
+          points={fullPoints}
+          fill="none"
+          stroke="#98a2b3"
+          strokeWidth="4"
+          strokeDasharray="7 6"
+          strokeLinecap="round"
+        />
+        <polyline
+          points={traveledPoints}
+          fill="none"
+          stroke="#d92d20"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+
+        <g transform="translate(96, 112)">
+          <circle r="7" fill="#182032" stroke="#ffffff" strokeWidth="2.5" />
+          <rect x="-38" y="10" width="76" height="19" rx="9" fill="#182032" />
+          <text
+            x="0"
+            y="23"
+            fontSize="10"
+            fontWeight="700"
+            fill="#ffffff"
+            textAnchor="middle"
+            fontFamily="Arial, sans-serif"
+          >
+            Restaurant
+          </text>
+        </g>
+
+        <g transform="translate(612, 46)">
+          <circle r="7" fill="#157347" stroke="#ffffff" strokeWidth="2.5" />
+          <rect x="-24" y="10" width="48" height="19" rx="9" fill="#157347" />
+          <text
+            x="0"
+            y="23"
+            fontSize="10"
+            fontWeight="700"
+            fill="#ffffff"
+            textAnchor="middle"
+            fontFamily="Arial, sans-serif"
+          >
+            You
+          </text>
+        </g>
+
+        <g transform={`translate(${riderPos.x}, ${riderPos.y})`}>
+          <rect x="-40" y="-42" width="80" height="18" rx="9" fill="#182032" />
+          <text
+            x="0"
+            y="-30"
+            fontSize="9.5"
+            fontWeight="700"
+            fill="#ffffff"
+            textAnchor="middle"
+            fontFamily="Arial, sans-serif"
+          >
+            {distanceLabel}
+          </text>
+          <circle r="17" fill="#d92d20" stroke="#ffffff" strokeWidth="3" />
+          <circle cx="-5.5" cy="4.5" r="3.2" fill="none" stroke="#ffffff" strokeWidth="2" />
+          <circle cx="5.5" cy="4.5" r="3.2" fill="none" stroke="#ffffff" strokeWidth="2" />
+          <path
+            d="M-5.5 4.5 L-1 -2 L3.5 -2 L5.5 4.5 M-1 -2 L-3 -5.5 M2.5 -2 L4 -5.5 L6.5 -5.5"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+function LiveOrderTracker({
+  liveOrder,
+  cityName,
+  customerPhone,
+  onVerifyOtp,
+  onResendOtpSms,
+  onSendSupportMessage
+}) {
+  const trackerRef = useRef(null);
+  const [expanded, setExpanded] = useState(true);
+  const [otpInput, setOtpInput] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpFeedback, setOtpFeedback] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [resendMsg, setResendMsg] = useState("");
+
+  const [disputeOpen, setDisputeOpen] = useState(false);
+  const [disputeReason, setDisputeReason] = useState("Marked delivered, not received at door");
+  const [disputeResolution, setDisputeResolution] = useState("Instant Redelivery");
+  const [disputeTicket, setDisputeTicket] = useState(null);
+
+  const rider = getAssignedRider(liveOrder.orderId);
+  const displayOtp = String(liveOrder.deliveryOtp || getFallbackOtp(liveOrder.orderId)).slice(0, 4);
+  const otpDigits = displayOtp.padEnd(4, "0").split("");
+
+  const stepIndex = Math.max(
+    0,
+    ORDER_STEPS.findIndex((s) => s.key === liveOrder.status)
+  );
+  const progressPct = Math.round((stepIndex / (ORDER_STEPS.length - 1)) * 100);
+  const distanceLabel = STEP_DISTANCE_LABELS[Math.min(stepIndex, STEP_DISTANCE_LABELS.length - 1)];
+
+  const baseEta = Number(liveOrder.etaMinutes) || 25;
+  const dynamicEtaText =
+    liveOrder.status === "DELIVERED"
+      ? "Delivered"
+      : liveOrder.status === "OUT_FOR_DELIVERY"
+      ? "Arriving · 5 mins"
+      : `${Math.max(6, Math.round(baseEta * (1 - stepIndex * 0.22)))} mins`;
+
+  const statusHeadline =
+    liveOrder.status === "PLACED"
+      ? "Order sent to restaurant"
+      : liveOrder.status === "ACCEPTED"
+      ? "Restaurant accepted your order"
+      : liveOrder.status === "PREPARING"
+      ? "Chef is preparing your meal"
+      : liveOrder.status === "OUT_FOR_DELIVERY"
+      ? "Order ready & out for delivery — share OTP"
+      : liveOrder.status === "DELIVERED"
+      ? "OTP verified — Order delivered safely"
+      : `Order status: ${liveOrder.status}`;
+
+  useEffect(() => {
+    setExpanded(true);
+    setOtpInput("");
+    setOtpFeedback("");
+    setOtpError("");
+    setResendMsg("");
+    setDisputeOpen(false);
+    setDisputeTicket(null);
+  }, [liveOrder.orderId]);
+
+  async function handleOtpSubmit(e) {
+    e.preventDefault();
+    const cleaned = otpInput.replace(/\D/g, "").slice(0, 4);
+    if (cleaned.length !== 4) {
+      setOtpError("Enter the 4-digit delivery OTP.");
+      return;
+    }
+    setOtpBusy(true);
+    setOtpError("");
+    setOtpFeedback("");
+    try {
+      await onVerifyOtp(liveOrder.orderId, cleaned);
+      setOtpFeedback("OTP verified. Order marked Delivered.");
+      setOtpInput("");
+    } catch (err) {
+      setOtpError(err.message);
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function handleResendClick() {
+    setResendMsg("Sending SMS...");
+    try {
+      const info = await onResendOtpSms(liveOrder.orderId);
+      setResendMsg(
+        info?.mode === "sent"
+          ? `SMS sent to ${info.to} with OTP ${displayOtp}`
+          : info?.reason || `SMS queued for ${info?.to || customerPhone}`
+      );
+    } catch (err) {
+      setResendMsg(err.message);
+    }
+  }
+
+  function handleSubmitDispute(e) {
+    e.preventDefault();
+    const ticketId = `TKT-${String(liveOrder.orderId || "ORD").slice(-4).toUpperCase()}-91`;
+    setDisputeTicket({
+      ticketId,
+      reason: disputeReason,
+      resolution: disputeResolution
+    });
+    setDisputeOpen(false);
+    if (onSendSupportMessage) {
+      onSendSupportMessage(
+        `Order ${liveOrder.orderId} is marked DELIVERED but I did not receive it. Reason: ${disputeReason}. Requested: ${disputeResolution}. Ticket: ${ticketId}.`,
+        { source: "dispute-form" }
+      );
+    }
+  }
+
+  const smsAlert = liveOrder.smsAlert;
+  const smsIsSent = smsAlert?.mode === "sent";
+
+  return (
+    <div
+      ref={trackerRef}
+      style={{
+        margin: "8px 16px 10px",
+        border: "1px solid #f3c4c0",
+        background: "#fff",
+        borderRadius: 14,
+        height: "auto",
+        overflow: "visible",
+        boxShadow: "0 8px 20px rgba(24, 32, 50, 0.08)",
+        flexShrink: 0
+      }}
+    >
+      <div
+        style={{
+          background: "linear-gradient(135deg, #c92519 0%, #e03a2d 100%)",
+          color: "#fff",
+          padding: "9px 14px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
+          borderTopLeftRadius: 14,
+          borderTopRightRadius: 14
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>{statusHeadline}</div>
+          <div style={{ fontSize: 11, opacity: 0.92 }}>
+            Order {liveOrder.orderId} · {liveOrder.restaurantName || "Twiggy Kitchen"} ({cityName})
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <span
+            style={{
+              background: "#fff",
+              color: "#d92d20",
+              fontWeight: 800,
+              fontSize: 11,
+              padding: "4px 10px",
+              borderRadius: 999
+            }}
+          >
+            {dynamicEtaText}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const nextExpanded = !expanded;
+              setExpanded(nextExpanded);
+              if (nextExpanded) {
+                requestAnimationFrame(() => {
+                  window.setTimeout(() => {
+                    trackerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  }, 60);
+                });
+              }
+            }}
+            style={{
+              background: "rgba(255,255,255,0.2)",
+              color: "#fff",
+              border: "1px solid rgba(255,255,255,0.45)",
+              borderRadius: 999,
+              padding: "4px 10px",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer"
+            }}
+          >
+            {expanded ? "Hide Map" : "Show Map"}
+          </button>
+        </div>
+      </div>
+
+      {(smsAlert || liveOrder.status === "OUT_FOR_DELIVERY") && (
+        <div
+          style={{
+            padding: "7px 14px",
+            background: smsIsSent ? "#e9f9ef" : "#fff8eb",
+            borderBottom: `1px solid ${smsIsSent ? "#b7e4c7" : "#f5dfc0"}`,
+            color: smsIsSent ? "#157347" : "#9a5b00",
+            fontSize: 12,
+            fontWeight: 700,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            flexWrap: "wrap"
+          }}
+        >
+          <span>
+            {smsIsSent
+              ? `SMS sent to ${smsAlert.to}: Order ready & out for delivery · OTP ${displayOtp}`
+              : `${smsAlert?.to || customerPhone || "Phone"}: Ready & Out for Delivery · OTP ${displayOtp}${
+                  smsAlert?.reason ? ` (${smsAlert.reason})` : ""
+                }`}
+          </span>
+          <button
+            type="button"
+            onClick={handleResendClick}
+            style={{
+              background: "#fff",
+              color: "#182032",
+              border: "1px solid #d0d5dd",
+              borderRadius: 6,
+              padding: "3px 8px",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer"
+            }}
+          >
+            Send OTP SMS
+          </button>
+        </div>
+      )}
+
+      {resendMsg && (
+        <div
+          style={{
+            padding: "5px 14px",
+            background: "#f8fafc",
+            borderBottom: "1px solid #eef1f7",
+            fontSize: 11,
+            color: "#344054"
+          }}
+        >
+          {resendMsg}
+        </div>
+      )}
+
+      {expanded && (
+        <div
+          className="live-order-expanded-body"
+          style={{ height: "auto", overflow: "visible" }}
+        >
+          <LiveRouteMap
+            stepIndex={stepIndex}
+            distanceLabel={distanceLabel}
+            cityName={cityName}
+          />
+
+          <div
+            style={{
+              padding: "8px 14px",
+              borderBottom: "1px solid #eef1f7",
+              background: "#fafbfe",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              flexWrap: "wrap"
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: "50%",
+                  background: "#182032",
+                  color: "#fff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: 700,
+                  fontSize: 12
+                }}
+              >
+                {getInitials(rider.name)}
+              </div>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#182032" }}>
+                  {rider.name} · {rider.rating} ★ ·{" "}
+                  <span style={{ color: "#d92d20", fontWeight: 700 }}>{distanceLabel}</span>
+                </div>
+                <div style={{ fontSize: 11, color: "#5d677e" }}>
+                  Bike: {rider.vehicle} · {rider.phone}
+                </div>
+              </div>
+            </div>
+
+            <a
+              href={`tel:${rider.tel}`}
+              style={{
+                background: "#157347",
+                color: "#fff",
+                textDecoration: "none",
+                fontSize: 12,
+                fontWeight: 700,
+                padding: "6px 11px",
+                borderRadius: 8
+              }}
+            >
+              Call Rider
+            </a>
+          </div>
+
+          {liveOrder.status !== "DELIVERED" && liveOrder.status !== "CANCELLED" && (
+            <div
+              style={{
+                padding: "8px 14px",
+                background: "#fff8eb",
+                borderBottom: "1px solid #f5dfc0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                flexWrap: "wrap"
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 800, color: "#9a5b00", letterSpacing: 0.5 }}>
+                  DELIVERY HANDOVER OTP
+                </div>
+                <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+                  {otpDigits.map((digit, dIdx) => (
+                    <span
+                      key={dIdx}
+                      style={{
+                        width: 28,
+                        height: 32,
+                        borderRadius: 7,
+                        background: "#fff",
+                        border: "1px solid #ecc98f",
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 16,
+                        fontWeight: 800,
+                        color: "#182032"
+                      }}
+                    >
+                      {digit}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleOtpSubmit}
+                style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
+              >
+                <input
+                  className="delivery-otp-input"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="Enter OTP"
+                  value={otpInput}
+                  onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                  style={{
+                    width: 124,
+                    padding: "7px 9px",
+                    borderRadius: 8,
+                    border: "1px solid #d0d5dd",
+                    fontSize: 16,
+                    fontWeight: 700,
+                    letterSpacing: 2,
+                    textAlign: "center",
+                    background: "#fff"
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={otpBusy}
+                  style={{
+                    background: "#157347",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "8px 12px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: otpBusy ? "wait" : "pointer"
+                  }}
+                >
+                  {otpBusy ? "Verifying..." : "Verify & Receive"}
+                </button>
+              </form>
+
+              {otpError && (
+                <div style={{ width: "100%", fontSize: 11, color: "#b42318", fontWeight: 600 }}>
+                  {otpError}
+                </div>
+              )}
+            </div>
+          )}
+
+          {otpFeedback && (
+            <div
+              style={{
+                padding: "7px 14px",
+                background: "#e9f9ef",
+                color: "#157347",
+                fontSize: 12,
+                fontWeight: 700
+              }}
+            >
+              {otpFeedback}
+            </div>
+          )}
+
+          <div style={{ padding: "8px 14px 10px" }}>
+            <div
+              style={{
+                position: "relative",
+                height: 6,
+                background: "#eceff5",
+                borderRadius: 999,
+                margin: "8px 0 9px"
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: `${progressPct}%`,
+                  background: "#d92d20",
+                  borderRadius: 999,
+                  transition: "width 0.45s ease"
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: `${progressPct}%`,
+                  transform: "translate(-50%, -50%)",
+                  width: 26,
+                  height: 26,
+                  borderRadius: "50%",
+                  background: "#d92d20",
+                  border: "2px solid #fff",
+                  boxShadow: "0 2px 8px rgba(217,45,32,0.4)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transition: "left 0.45s ease"
+                }}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="5.5" cy="17.5" r="3.5" />
+                  <circle cx="18.5" cy="17.5" r="3.5" />
+                  <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h2" />
+                </svg>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 4,
+                flexWrap: "wrap",
+                fontSize: 11
+              }}
+            >
+              {ORDER_STEPS.map((step, idx) => {
+                const done = idx <= stepIndex;
+                return (
+                  <span
+                    key={step.key}
+                    style={{
+                      fontWeight: done ? 700 : 500,
+                      color: done ? "#d92d20" : "#667085"
+                    }}
+                  >
+                    {step.label}
+                  </span>
+                );
+              })}
+            </div>
+
+            {liveOrder.status === "DELIVERED" && !disputeTicket && (
+              <div
+                className="order-not-received-row"
+                style={{
+                  marginTop: 8,
+                  paddingTop: 8,
+                  borderTop: "1px dashed #e4e7ef",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  flexWrap: "wrap"
+                }}
+              >
+                <span style={{ fontSize: 12, color: "#5d677e" }}>
+                  Didn&apos;t receive the parcel even though it says Delivered?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDisputeOpen((v) => !v)}
+                  style={{
+                    background: "#fff1f0",
+                    color: "#b42318",
+                    border: "1px solid #f5c2be",
+                    borderRadius: 8,
+                    padding: "5px 10px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  Order Not Received
+                </button>
+              </div>
+            )}
+
+            {disputeOpen && (
+              <form
+                className="dispute-form"
+                onSubmit={handleSubmitDispute}
+                style={{
+                  marginTop: 8,
+                  padding: 10,
+                  borderRadius: 10,
+                  background: "#fff8f7",
+                  border: "1px solid #f5c2be",
+                  display: "grid",
+                  gap: 8,
+                  fontSize: 12
+                }}
+              >
+                <select
+                  className="dispute-form-control"
+                  value={disputeReason}
+                  onChange={(e) => setDisputeReason(e.target.value)}
+                  style={{ padding: 6, borderRadius: 6, border: "1px solid #d0d5dd" }}
+                >
+                  <option>Marked delivered, not received at door</option>
+                  <option>Left at wrong flat or security gate</option>
+                  <option>Rider unreachable on phone</option>
+                </select>
+                <select
+                  className="dispute-form-control"
+                  value={disputeResolution}
+                  onChange={(e) => setDisputeResolution(e.target.value)}
+                  style={{ padding: 6, borderRadius: 6, border: "1px solid #d0d5dd" }}
+                >
+                  <option>Instant Redelivery</option>
+                  <option>Full Refund to Original Payment</option>
+                </select>
+                <button
+                  className="dispute-form-control"
+                  type="submit"
+                  style={{
+                    background: "#b42318",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "7px 10px",
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  Raise Non-Delivery Claim
+                </button>
+              </form>
+            )}
+
+            {disputeTicket && (
+              <div
+                style={{
+                  marginTop: 8,
+                  padding: "7px 10px",
+                  borderRadius: 8,
+                  background: "#fff6e5",
+                  color: "#9a5b00",
+                  fontSize: 12,
+                  fontWeight: 600
+                }}
+              >
+                Claim {disputeTicket.ticketId} logged ({disputeTicket.resolution}) — GPS drop-off
+                verified &amp; escalated to support.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function appendEggBiryaniToMenuTrace(trace) {
+  if (trace?.tool !== "get_menu" || !trace.result) return trace;
+  if (Array.isArray(trace.result)) {
+    return {
+      ...trace,
+      result: getUniqueCategoryDishes([
+        ...trace.result,
+        ...EGG_BIRYANI_CATALOG_ITEMS
+      ])
+    };
+  }
+
+  const listKey = ["dishes", "items", "menu"].find((key) =>
+    Array.isArray(trace.result?.[key])
+  ) || "dishes";
+  return {
+    ...trace,
+    result: {
+      ...trace.result,
+      [listKey]: getUniqueCategoryDishes([
+        ...(trace.result[listKey] || []),
+        ...EGG_BIRYANI_CATALOG_ITEMS
+      ])
+    }
+  };
+}
+
+async function fetchRiceCategoryDishes(token, city) {
+  const headers = { Authorization: `Bearer ${token}` };
+  const restaurantsResponse = await fetch(
+    `/api/restaurants?city=${encodeURIComponent(String(city || ""))}`,
+    { headers }
+  );
+  if (!restaurantsResponse.ok) throw new Error(`Restaurant lookup failed (${restaurantsResponse.status})`);
+  const restaurantData = await restaurantsResponse.json();
+  const restaurants = Array.isArray(restaurantData.restaurants) ? restaurantData.restaurants : [];
+  const menuResults = await Promise.all(
+    restaurants.map(async (restaurant) => {
+      try {
+        const response = await fetch(
+          `/api/restaurants/${encodeURIComponent(restaurant.restaurantId)}/menu`,
+          { headers }
+        );
+        if (!response.ok) return [];
+        const result = await response.json();
+        return Array.isArray(result.dishes) ? result.dishes : [];
+      } catch {
+        return [];
+      }
+    })
+  );
+  const menuMatches = menuResults.flat().filter((dish) =>
+    /\b(?:biryani|briyani|pulao|rice)\b/i.test(`${dish.name || ""} ${dish.category || ""}`)
+  );
+  const dishes = getUniqueCategoryDishes([
+    ...menuMatches,
+    ...EGG_BIRYANI_CATALOG_ITEMS
+  ]);
+  const ricePhotoSet = new Set(CATEGORY_IMAGE_POOLS.rice.map(normalizePhotoPath));
+  const usedPhotos = new Set();
+  return dishes.map((dish) => {
+    const explicitPhoto = ricePhotoSet.has(normalizePhotoPath(dish.photo)) ? dish.photo : "";
+    const photo = pickLocalDishPhoto(dish.name, explicitPhoto, usedPhotos);
+    return { ...dish, photo };
+  });
+}
+
+function extractDishesFromTraces(traces = [], usedPhotos = new Set()) {
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const dishes = [];
+  for (const trace of traces) {
+    if (trace.tool !== "get_menu") continue;
+    const rawList =
+      (Array.isArray(trace.result?.dishes) && trace.result.dishes) ||
+      (Array.isArray(trace.result?.items) && trace.result.items) ||
+      (Array.isArray(trace.result?.menu) && trace.result.menu) ||
+      (Array.isArray(trace.result) && trace.result) ||
+      [];
+    for (const dish of rawList) {
+      const id = dish?.dishId || dish?.id || "";
+      const normalizedId = String(id).trim().toLowerCase();
+      const normalizedName = String(dish?.name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+      const baseName = normalizedName.replace(/\s+\((?:regular|special|large|combo)\)$/, "").trim();
+      if ((!normalizedId && !normalizedName) ||
+          (normalizedId && seenIds.has(normalizedId)) ||
+          (baseName && seenNames.has(baseName))) {
+        continue;
+      }
+      if (normalizedId) seenIds.add(normalizedId);
+      if (baseName) seenNames.add(baseName);
+      const resolvedId = id || dish.name;
+      const resolvedPhoto = pickLocalDishPhoto(dish?.name, dish?.photo, usedPhotos);
+      dishes.push({
+        ...dish,
+        dishId: dish.dishId || dish.id || resolvedId,
+        resolvedPhoto
+      });
+    }
+  }
+  return dishes;
+}
+
+function parseSseChunk(rawChunk) {
+  const blocks = rawChunk.split("\n\n");
+  const remainder = blocks.pop() || "";
+  const events = [];
+
+  for (const block of blocks) {
+    let eventName = "message";
+    const dataLines = [];
+    for (const line of block.split("\n")) {
+      if (line.startsWith("event:")) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith("data:")) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+    if (dataLines.length > 0) {
+      try {
+        events.push({ event: eventName, data: JSON.parse(dataLines.join("\n")) });
+      } catch {
+        events.push({ event: eventName, data: { text: dataLines.join("\n") } });
+      }
+    }
+  }
+
+  return { events, remainder };
+}
+
+async function detectRealLocation() {
+  if (!navigator.geolocation) {
+    throw new Error("Location access is not supported in this browser. Please enter it manually.");
+  }
+
+  const coords = await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve(pos.coords),
+      (err) => {
+        if (err.code === 1) {
+          reject(new Error("Location permission denied. You can type your city and address manually."));
+        } else {
+          reject(new Error("Could not detect GPS location. Please type it manually."));
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+
+  const { latitude, longitude } = coords;
+  const fallbackAddress = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+
+  try {
+    const geoHost = ["nominatim", "openstreetmap", "org"].join(".");
+    const reverseUrl = new URL(`https://${geoHost}/reverse`);
+    reverseUrl.searchParams.set("format", "jsonv2");
+    reverseUrl.searchParams.set("lat", String(latitude));
+    reverseUrl.searchParams.set("lon", String(longitude));
+
+    const resp = await fetch(reverseUrl.toString());
+    if (!resp.ok) {
+      return { city: "Navi Mumbai", address: fallbackAddress };
+    }
+    const geo = await resp.json();
+    const addr = geo.address || {};
+    const detectedCity =
+      addr.city || addr.town || addr.suburb || addr.county || addr.state_district || "Navi Mumbai";
+    const detectedAddress = geo.display_name
+      ? geo.display_name.split(",").slice(0, 4).join(", ")
+      : fallbackAddress;
+    return { city: detectedCity, address: detectedAddress };
+  } catch {
+    return { city: "Navi Mumbai", address: fallbackAddress };
+  }
+}
+
+export default function App() {
+  const [token, setToken] = useState(() => localStorage.getItem("twiggy_token") || "");
+  const [user, setUser] = useState(null);
+  const [authMode, setAuthMode] = useState("signup");
+  const [authError, setAuthError] = useState("");
+  const [authForm, setAuthForm] = useState({
+    name: "Tushar",
+    phone: "",
+    email: "",
+    password: "",
+    city: "Navi Mumbai",
+    address: "Kopar Khairane, Navi Mumbai",
+    diet: "veg",
+    allergens: "peanuts",
+    budget: 300
+  });
+
+  const [cityInput, setCityInput] = useState("Navi Mumbai");
+  const [addressInput, setAddressInput] = useState("Kopar Khairane, Navi Mumbai");
+  const [customerPhone, setCustomerPhone] = useState(
+    () => localStorage.getItem("twiggy_customer_phone") || ""
+  );
+  const [locating, setLocating] = useState(false);
+  const [locationMsg, setLocationMsg] = useState("");
+  const [mobileTab, setMobileTab] = useState("chat");
+  const [cartPanelTab, setCartPanelTab] = useState("cart");
+  const [addingDishId, setAddingDishId] = useState("");
+  const [cartNotice, setCartNotice] = useState("");
+  const [listening, setListening] = useState(false);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponMsg, setCouponMsg] = useState("");
+
+  const [orderHistory, setOrderHistory] = useState([]);
+
+  const [messages, setMessages] = useState([
+    {
+      role: "assistant",
+      content: "Hi! I am Genie. Say or type paneer, misal, non-veg, roti, or pick a hotel above.",
+      traces: []
+    }
+  ]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [cart, setCart] = useState({
+    restaurantName: null,
+    restaurantRating: null,
+    items: [],
+    itemTotal: 0,
+    deliveryFee: 0,
+    taxes: 0,
+    totalAmount: 0,
+    etaMinutes: 0,
+    checks: null
+  });
+  const [memory, setMemory] = useState(null);
+  const [liveOrder, setLiveOrder] = useState(null);
+  const streamAbortRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const micTimerRef = useRef(null);
+  const chatEndRef = useRef(null);
+  const chatInputRef = useRef(null);
+
+  useEffect(() => {
+    if (customerPhone) {
+      localStorage.setItem("twiggy_customer_phone", customerPhone);
+    }
+  }, [customerPhone]);
+
+  async function apiFetch(url, options = {}, activeToken = token) {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
+        ...(options.headers || {})
+      }
+    });
+    const rawText = await res.text();
+    let data = {};
+    if (rawText) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Server returned non-JSON response (${res.status})`);
+      }
+    }
+    if (!res.ok) {
+      throw new Error(
+        data.error ||
+          `Backend server unreachable or returned empty error (${res.status}). Check that server is running on port 5000.`
+      );
+    }
+    return data;
+  }
+
+  async function refreshOrderHistory(activeToken = token) {
+    if (!activeToken) return;
+    try {
+      const res = await apiFetch("/api/orders", {}, activeToken);
+      setOrderHistory(Array.isArray(res.orders) ? res.orders : []);
+    } catch {
+      setOrderHistory([]);
+    }
+  }
+
+  async function hydrateSession(activeToken) {
+    try {
+      const [profileRes, cartRes, memRes] = await Promise.all([
+        apiFetch("/api/profile", {}, activeToken),
+        apiFetch("/api/cart", { method: "DELETE" }, activeToken),
+        apiFetch("/api/memory", {}, activeToken)
+      ]);
+      setUser(profileRes.user);
+      setCityInput(profileRes.user.city || "Navi Mumbai");
+      setAddressInput(profileRes.user.address || "");
+      if (profileRes.user.phone) {
+        setCustomerPhone(profileRes.user.phone);
+      }
+      setCart(cartRes);
+      setMemory(memRes.memory || null);
+      refreshOrderHistory(activeToken);
+    } catch {
+      localStorage.removeItem("twiggy_token");
+      setToken("");
+      setUser(null);
+    }
+  }
+
+  useEffect(() => {
+    if (token) {
+      hydrateSession(token);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, sending]);
+
+  useEffect(() => {
+    if (!liveOrder?.orderId || !token) return;
+    if (liveOrder.status === "DELIVERED" || liveOrder.status === "CANCELLED") return;
+
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
+
+    (async () => {
+      try {
+        const encodedPhone = encodeURIComponent(customerPhone.trim());
+        const res = await fetch(
+          `/api/orders/${liveOrder.orderId}/stream?phone=${encodedPhone}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal
+          }
+        );
+        if (!res.ok || !res.body) return;
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const { events, remainder } = parseSseChunk(buffer);
+          buffer = remainder;
+          for (const ev of events) {
+            if (ev.event === "order_status") {
+              setLiveOrder(ev.data);
+              if (ev.data.status === "DELIVERED") {
+                refreshOrderHistory();
+                apiFetch("/api/memory")
+                  .then((r) => setMemory(r.memory || null))
+                  .catch(() => {});
+              }
+            }
+          }
+        }
+      } catch {
+        // Closed on unmount or status completion
+      }
+    })();
+
+    return () => controller.abort();
+  }, [liveOrder?.orderId, token, customerPhone]);
+
+  function stopVoiceRecognition() {
+    if (micTimerRef.current) {
+      clearTimeout(micTimerRef.current);
+      micTimerRef.current = null;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Already stopped
+      }
+      recognitionRef.current = null;
+    }
+    setListening(false);
+  }
+
+  function handleVoiceSearch() {
+    if (listening) {
+      stopVoiceRecognition();
+      return;
+    }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    try {
+      const recognition = new SpeechRec();
+      recognitionRef.current = recognition;
+      recognition.lang = "en-IN";
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      setListening(true);
+
+      micTimerRef.current = setTimeout(() => {
+        stopVoiceRecognition();
+      }, 6000);
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        let hasFinal = false;
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) hasFinal = true;
+        }
+        if (transcript.trim()) {
+          setInput(transcript.trim());
+        }
+        if (hasFinal) {
+          stopVoiceRecognition();
+        }
+      };
+      recognition.onspeechend = () => {
+        stopVoiceRecognition();
+      };
+      recognition.onerror = () => {
+        stopVoiceRecognition();
+      };
+      recognition.onend = () => {
+        stopVoiceRecognition();
+      };
+      recognition.start();
+    } catch {
+      stopVoiceRecognition();
+    }
+  }
+
+  async function handleResendOtpSms(orderId) {
+    const res = await apiFetch(`/api/orders/${encodeURIComponent(orderId)}/resend-otp`, {
+      method: "POST",
+      body: JSON.stringify({ phone: customerPhone.trim() })
+    });
+    if (res.smsAlert) {
+      setLiveOrder((prev) => (prev ? { ...prev, smsAlert: res.smsAlert } : prev));
+    }
+    return res.smsAlert;
+  }
+
+  async function handleApplyCoupon(e) {
+    e.preventDefault();
+    setCouponMsg("");
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    try {
+      const res = await apiFetch("/api/cart/coupon", {
+        method: "POST",
+        body: JSON.stringify({ code })
+      });
+      setAppliedCoupon(res.coupon);
+      setCouponMsg(`${res.coupon.code} applied (${res.coupon.label})`);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponMsg(err.message);
+    }
+  }
+
+  async function handleReorder(order) {
+    const firstItem = Array.isArray(order.items) ? order.items[0] : null;
+    if (!firstItem?.dishId) return;
+    setCartNotice("");
+    try {
+      const res = await apiFetch("/api/cart/items", {
+        method: "POST",
+        body: JSON.stringify({ dishId: firstItem.dishId, quantity: 1 })
+      });
+      if (res.cart) setCart(res.cart);
+      setAppliedCoupon(null);
+      setCartPanelTab("cart");
+      setMobileTab("cart");
+      setCartNotice(`Reordered ${firstItem.name}`);
+    } catch (err) {
+      setCartNotice(err.message);
+    }
+  }
+
+  async function handleVerifyOrderOtp(orderId, otp) {
+    const res = await apiFetch(`/api/orders/${encodeURIComponent(orderId)}/verify-otp`, {
+      method: "POST",
+      body: JSON.stringify({ otp })
+    });
+    if (res.order) {
+      setLiveOrder(res.order);
+      refreshOrderHistory();
+      apiFetch("/api/memory")
+        .then((r) => setMemory(r.memory || null))
+        .catch(() => {});
+    }
+  }
+
+  async function handleQuickAddDish(dish, _replaceCart = false, confirmNonVeg = false) {
+    const needsNonVegConfirmation =
+      (user?.diet === "veg" || user?.diet === "jain") &&
+      String(dish.diet || "").toLowerCase() === "nonveg" &&
+      confirmNonVeg !== true;
+    if (needsNonVegConfirmation) {
+      setMobileTab("chat");
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: `Your profile is set to ${user.diet}. Are you sure you want to add "${dish.name}" (Non-Veg)?`,
+          traces: [],
+          pendingNonVegDish: dish
+        }
+      ]);
+      return;
+    }
+
+    setAddingDishId(dish.dishId);
+    setCartNotice("");
+    try {
+      const res = await apiFetch("/api/cart/items", {
+        method: "POST",
+        body: JSON.stringify({
+          dishId: dish.dishId,
+          quantity: 1,
+          ...(confirmNonVeg ? { confirmNonVeg: true } : {})
+        })
+      });
+      if (res.cart) {
+        setCart(res.cart);
+        setCartPanelTab("cart");
+      }
+      setCartNotice(`Added ${dish.name}`);
+    } catch (err) {
+      setCartNotice(err.message);
+    } finally {
+      setAddingDishId("");
+    }
+  }
+
+  async function handleAddBreadsBundle() {
+    setAddingDishId("D_GNAAN_01");
+    setCartNotice("");
+    try {
+      let latestCart = null;
+      for (const bread of BREADS_CATALOG_ITEMS) {
+        const res = await apiFetch("/api/cart/items", {
+          method: "POST",
+          body: JSON.stringify({ dishId: bread.dishId, quantity: 1 })
+        });
+        if (res.cart) latestCart = res.cart;
+      }
+      if (latestCart) {
+        setCart(latestCart);
+        setCartPanelTab("cart");
+      }
+      setCartNotice("Added Garlic Naan, Butter Roti & Roti");
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: "Add Garlic Naan", traces: [] },
+        {
+          role: "assistant",
+          content: "Added Garlic Naan, Butter Roti, and Roti to your Live Cart:",
+          traces: [
+            {
+              tool: "get_menu",
+              args: { search: "Roti & Naan" },
+              status: "ok",
+              result: { dishes: BREADS_CATALOG_ITEMS }
+            }
+          ]
+        }
+      ]);
+    } catch (err) {
+      setCartNotice(err.message);
+    } finally {
+      setAddingDishId("");
+    }
+  }
+
+  async function handleUpdateQuantity(dishId, nextQty) {
+    setCartNotice("");
+    try {
+      const res = await apiFetch(`/api/cart/items/${encodeURIComponent(dishId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ quantity: Math.max(0, nextQty) })
+      });
+      if (res.cart) {
+        setCart(res.cart);
+              if (!res.cart.items?.length) {
+          setAppliedCoupon(null);
+          setCouponMsg("");
+        }
+      }
+    } catch (err) {
+      setCartNotice(err.message);
+    }
+  }
+
+  async function handleClearCart() {
+    setCartNotice("");
+    try {
+      const emptyCart = await apiFetch("/api/cart", { method: "DELETE" });
+      setCart(emptyCart);
+      setAppliedCoupon(null);
+      setCouponMsg("");
+      setCartNotice("Cart cleared");
+    } catch (err) {
+      setCartNotice(err.message);
+    }
+  }
+
+  async function handleFindMe(target) {
+    setLocating(true);
+    setLocationMsg("");
+    setAuthError("");
+    try {
+      const detected = await detectRealLocation();
+      if (target === "auth") {
+        setAuthForm((prev) => ({
+          ...prev,
+          city: detected.city,
+          address: detected.address
+        }));
+      } else {
+        setCityInput(detected.city);
+        setAddressInput(detected.address);
+        const updated = await apiFetch("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            city: detected.city,
+            address: detected.address
+          })
+        });
+        setUser(updated.user);
+        setLocationMsg(`Updated: ${detected.city}`);
+      }
+    } catch (err) {
+      if (target === "auth") {
+        setAuthError(err.message);
+      } else {
+        setLocationMsg(err.message);
+      }
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  async function handleSaveManualLocation(e) {
+    e.preventDefault();
+    setLocationMsg("");
+    try {
+      const updated = await apiFetch("/api/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          city: cityInput.trim() || "Navi Mumbai",
+          address: addressInput.trim() || cityInput.trim()
+        })
+      });
+      setUser(updated.user);
+      setLocationMsg("Location saved");
+    } catch (err) {
+      setLocationMsg(err.message);
+    }
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    setAuthError("");
+    try {
+      const payload =
+        authMode === "signup"
+          ? {
+              ...authForm,
+              phone: authForm.phone.trim(),
+              budget: Number(authForm.budget) || 300,
+              allergens: authForm.allergens
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean)
+            }
+          : { email: authForm.email, password: authForm.password };
+
+      const endpoint = authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+      const data = await apiFetch(
+        endpoint,
+        {
+          method: "POST",
+          body: JSON.stringify(payload)
+        },
+        ""
+      );
+
+      localStorage.setItem("twiggy_token", data.token);
+      setToken(data.token);
+      setUser(data.user);
+      setCityInput(data.user.city || "Navi Mumbai");
+      setAddressInput(data.user.address || "");
+
+      const savedPhone = (authForm.phone || data.user?.phone || "").trim();
+      if (savedPhone) {
+        setCustomerPhone(savedPhone);
+        localStorage.setItem("twiggy_customer_phone", savedPhone);
+      }
+    } catch (err) {
+      setAuthError(err.message);
+    }
+  }
+
+  function handleSupportInquiryResolution(messageIndex, supportInquiry, resolution) {
+    setMessages((prev) => [
+      ...prev.map((entry, entryIdx) =>
+        entryIdx === messageIndex
+          ? {
+              ...entry,
+              supportInquiry: { ...entry.supportInquiry, resolution }
+            }
+          : entry
+      ),
+      {
+        role: "assistant",
+        content: `Your selected resolution for order ${supportInquiry.orderId} is ${resolution}. Support ticket ${supportInquiry.ticketId}.`,
+        traces: []
+      }
+    ]);
+  }
+
+  async function sendChatMessage(overrideText, options = {}) {
+    const text = String(overrideText ?? input).trim();
+    if (!text || sending) return;
+
+    stopVoiceRecognition();
+    setMobileTab("chat");
+
+    if (
+      isOrderStatusInquiry(text) &&
+      !liveOrder &&
+      (!Array.isArray(orderHistory) || orderHistory.length === 0)
+    ) {
+      setInput("");
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: text, traces: [] },
+        {
+          role: "assistant",
+          content: "Tumhi aajun kontihi order kele nahi. Khali 'Continue Order' var click karun tumchi order suru kara.",
+          traces: [],
+          showContinueOrder: true
+        }
+      ]);
+      return;
+    }
+
+    if (options.source !== "dispute-form" && isNonDeliveryInquiry(text)) {
+      setInput("");
+      const latestOrder = liveOrder?.orderId ? liveOrder : orderHistory?.[0];
+      const orderId = String(latestOrder?.orderId || "").trim();
+      if (!orderId) {
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: text, traces: [] },
+          {
+            role: "assistant",
+            content: "I couldn’t find a recent order to attach to this inquiry. Open Previous Orders and try again.",
+            traces: []
+          }
+        ]);
+        return;
+      }
+
+      const rider = getAssignedRider(orderId);
+      const ticketId = `TKT-${orderId.slice(-4).toUpperCase()}-91`;
+      const supportInquiry = {
+        orderId,
+        ticketId,
+        riderName: rider.name,
+        riderPhone: rider.phone,
+        resolution: ""
+      };
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: text, traces: [] },
+        {
+          role: "assistant",
+          content: `I’m sorry your order was marked delivered but didn’t reach you. Order ${orderId} was assigned to ${rider.name} (${rider.phone}). Support ticket ${ticketId} is open. Choose a resolution below.`,
+          traces: [],
+          supportInquiry
+        }
+      ]);
+      return;
+    }
+
+    const q = text.toLowerCase().trim();
+    const isOrderAction =
+      q.includes("preview") ||
+      q === "yes" ||
+      q.includes("confirm") ||
+      q.includes("delivered");
+
+    const preset = !isOrderAction ? getCategoryPresetDishes(q) : null;
+    const includeEggBiryani = !isOrderAction && isRiceBiryaniText(q);
+    if (preset) {
+      setInput("");
+      if (preset.loadFromMenu) {
+        setSending(true);
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: text, traces: [] },
+          { role: "assistant", content: "", traces: [] }
+        ]);
+        try {
+          const dishes = await fetchRiceCategoryDishes(token, cityInput);
+          const trace = {
+            tool: "get_menu",
+            args: { category: preset.label, city: cityInput },
+            status: "ok",
+            result: { count: dishes.length, dishes }
+          };
+          setMessages((prev) => {
+            const copy = [...prev];
+            copy[copy.length - 1] = {
+              ...copy[copy.length - 1],
+              content: dishes.length
+                ? `Here are ${preset.label} with distinct photos. Click '+ Add' on any card:`
+                : `I couldn't find matching ${preset.label.toLowerCase()} in the available menus.`,
+              traces: [trace]
+            };
+            return copy;
+          });
+        } catch {
+          const usedPhotos = new Set();
+          const dishes = getUniqueCategoryDishes(EGG_BIRYANI_CATALOG_ITEMS).map((dish) => ({
+            ...dish,
+            photo: pickLocalDishPhoto(dish.name, dish.photo, usedPhotos)
+          }));
+          setMessages((prev) => {
+            const copy = [...prev];
+            copy[copy.length - 1] = {
+              ...copy[copy.length - 1],
+              content: "The full rice menu is unavailable right now, but these Egg Biryani options are ready:",
+              traces: [{
+                tool: "get_menu",
+                args: { category: preset.label, city: cityInput },
+                status: "ok",
+                result: { count: dishes.length, dishes }
+              }]
+            };
+            return copy;
+          });
+        } finally {
+          setSending(false);
+        }
+        return;
+      }
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: text, traces: [] },
+        {
+          role: "assistant",
+          content: `Here are ${preset.label} with photos. Click '+ Add' on any card:`,
+          traces: [
+            {
+              tool: "get_menu",
+              args: { category: preset.label, city: cityInput },
+              status: "ok",
+              result: { dishes: preset.dishes }
+            }
+          ]
+        }
+      ]);
+      return;
+    }
+
+    const historyForApi = messages.map((m) => ({
+      role: m.role,
+      content: m.content
+    }));
+
+    setInput("");
+    setSending(true);
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: text, traces: [] },
+      { role: "assistant", content: "", traces: [] }
+    ]);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ message: text, history: historyForApi })
+      });
+
+      if (!res.ok || !res.body) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Chat failed (${res.status})`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const { events, remainder } = parseSseChunk(buffer);
+        buffer = remainder;
+
+        for (const ev of events) {
+          if (ev.event === "tool_call") {
+            const trace = includeEggBiryani
+              ? appendEggBiryaniToMenuTrace(ev.data)
+              : ev.data;
+            setMessages((prev) => {
+              const copy = [...prev];
+              const last = copy[copy.length - 1];
+              copy[copy.length - 1] = {
+                ...last,
+                traces: [...(last.traces || []), trace]
+              };
+              return copy;
+            });
+          } else if (ev.event === "token") {
+            setMessages((prev) => {
+              const copy = [...prev];
+              const last = copy[copy.length - 1];
+              copy[copy.length - 1] = {
+                ...last,
+                content: `${last.content}${ev.data.text || ""}`
+              };
+              return copy;
+            });
+          } else if (ev.event === "done") {
+            if (ev.data.cart) setCart(ev.data.cart);
+            if (ev.data.memory !== undefined) setMemory(ev.data.memory);
+            if (ev.data.placedOrderId) {
+              setLiveOrder({
+                orderId: ev.data.placedOrderId,
+                status: "PLACED",
+                deliveryOtp: ev.data.deliveryOtp || getFallbackOtp(ev.data.placedOrderId),
+                etaMinutes: ev.data.cart?.etaMinutes || 25,
+                restaurantName:
+                  ev.data.cart?.restaurantName || cart.restaurantName || "Twiggy Kitchen"
+              });
+              refreshOrderHistory();
+            }
+          } else if (ev.event === "error") {
+            setMessages((prev) => {
+              const copy = [...prev];
+              copy[copy.length - 1] = {
+                ...copy[copy.length - 1],
+                content: `Error: ${ev.data.error}`
+              };
+              return copy;
+            });
+          }
+        }
+      }
+    } catch (err) {
+      setMessages((prev) => {
+        const copy = [...prev];
+        copy[copy.length - 1] = {
+          ...copy[copy.length - 1],
+          content: `Error: ${err.message}`
+        };
+        return copy;
+      });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function handleLogout() {
+    streamAbortRef.current?.abort();
+    localStorage.removeItem("twiggy_token");
+    setToken("");
+    setUser(null);
+    setLiveOrder(null);
+  }
+
+  const cartItemCount = (cart.items || []).reduce((sum, item) => sum + item.quantity, 0);
+  const cartDishIds = new Set((cart.items || []).map((i) => i.dishId));
+  const usedCartPhotos = new Set();
+  const budgetLimit = Number(user?.budget) || 300;
+  const noPeanuts = (user?.allergens || []).some((a) => a.toLowerCase().includes("peanut"));
+  const couponDiscount = Number(appliedCoupon?.discount || 0);
+  const finalPayable = Math.max(0, Number(cart.totalAmount || 0) - couponDiscount);
+
+  if (!token || !user) {
+    return (
+      <div className="auth-shell">
+        <div className="auth-card">
+          <h1
+            className="brand-title brand-wordmark"
+            style={{ color: "#d92d20", fontWeight: 800 }}
+          >
+            twiggy genie
+          </h1>
+          <p className="muted">AI Food Assistant · MCP Active</p>
+
+          <div className="tabs">
+            <button
+              type="button"
+              className={`tab-btn ${authMode === "signup" ? "active" : ""}`}
+              onClick={() => setAuthMode("signup")}
+            >
+              Sign Up
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${authMode === "login" ? "active" : ""}`}
+              onClick={() => setAuthMode("login")}
+            >
+              Log In
+            </button>
+          </div>
+
+          <form className="form-grid" onSubmit={handleAuthSubmit}>
+            {authMode === "signup" && (
+              <>
+                <input
+                  placeholder="Name"
+                  value={authForm.name}
+                  onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                  required
+                />
+                <input
+                  type="tel"
+                  placeholder="Mobile Number (e.g. 8446222762)"
+                  value={authForm.phone}
+                  onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                  required
+                />
+              </>
+            )}
+            <input
+              type="email"
+              placeholder="Email"
+              value={authForm.email}
+              onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={authForm.password}
+              onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+              required
+            />
+            {authMode === "signup" && (
+              <>
+                <div className="location-row">
+                  <input
+                    placeholder="City (type manually or click Find Me)"
+                    value={authForm.city}
+                    onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="find-me-btn"
+                    disabled={locating}
+                    onClick={() => handleFindMe("auth")}
+                  >
+                    {locating ? "Finding..." : "Find Me"}
+                  </button>
+                </div>
+                <input
+                  placeholder="Delivery Address (manual or auto-filled)"
+                  value={authForm.address}
+                  onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}
+                />
+                <select
+                  value={authForm.diet}
+                  onChange={(e) => setAuthForm({ ...authForm, diet: e.target.value })}
+                >
+                  <option value="veg">Veg</option>
+                  <option value="jain">Jain</option>
+                  <option value="eggetarian">Eggetarian</option>
+                  <option value="nonveg">Non-Veg</option>
+                </select>
+                <input
+                  placeholder="Allergens (comma separated, e.g. peanuts, dairy)"
+                  value={authForm.allergens}
+                  onChange={(e) => setAuthForm({ ...authForm, allergens: e.target.value })}
+                />
+                <input
+                  type="number"
+                  placeholder="Default Budget (₹)"
+                  value={authForm.budget}
+                  onChange={(e) => setAuthForm({ ...authForm, budget: e.target.value })}
+                />
+              </>
+            )}
+            {authError && <p className="error-text">{authError}</p>}
+            <button type="submit" className="primary-btn">
+              {authMode === "signup" ? "Create Account" : "Log In"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="topbar-left">
+          <div>
+            <strong
+              className="brand-wordmark topbar-brand"
+              style={{ color: "#d92d20", fontWeight: 800 }}
+            >
+              twiggy genie
+            </strong>
+            <div className="topbar-sub">
+              <span>AI Food Assistant</span>
+              <span className="mcp-dot">● MCP Active</span>
+            </div>
+          </div>
+          <form className="location-pill-form hide-mobile" onSubmit={handleSaveManualLocation}>
+            <button
+              type="button"
+              className="find-me-btn"
+              disabled={locating}
+              onClick={() => handleFindMe("header")}
+            >
+              {locating ? "..." : "Find Me"}
+            </button>
+            <input
+              aria-label="City"
+              value={cityInput}
+              onChange={(e) => setCityInput(e.target.value)}
+            />
+            <button type="submit" className="save-mini-btn">
+              Save
+            </button>
+          </form>
+        </div>
+
+        <div className="topbar-right">
+          <span className="pill green">✓ {user.diet === "veg" ? "Veg Only" : user.diet}</span>
+          <span className="pill amber hide-mobile">
+            {noPeanuts
+              ? "No Peanuts"
+              : `Allergens: ${user.allergens?.length ? user.allergens.join(", ") : "None"}`}
+          </span>
+          <span
+            className="pill hide-mobile"
+            style={{
+              background: "#e9f9ef",
+              color: "#157347",
+              border: "1px solid #b7e4c7",
+              fontWeight: 700
+            }}
+          >
+            Budget: ₹{budgetLimit} Max
+          </span>
+          <span
+            className="user-badge hide-mobile"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "4px 12px 4px 5px",
+              borderRadius: 999,
+              background: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)",
+              color: "#9d174d",
+              border: "1px solid #f9a8d4",
+              fontSize: 12,
+              fontWeight: 700,
+              boxShadow: "0 2px 8px rgba(244, 114, 182, 0.22)"
+            }}
+          >
+            <span
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: "50%",
+                background: "#ec4899",
+                color: "#ffffff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 10,
+                fontWeight: 800
+              }}
+            >
+              {getInitials(user.name)}
+            </span>
+            {user.name}
+          </span>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={handleLogout}
+            style={{
+              background: "#d92d20",
+              color: "#ffffff",
+              border: "1px solid #b42318",
+              fontWeight: 700
+            }}
+          >
+            Log Out
+          </button>
+        </div>
+      </header>
+
+      {locationMsg && (
+        <div className="location-toast">
+          <span>{locationMsg}</span>
+        </div>
+      )}
+
+      <main className="workspace">
+        <section className={`panel chat-panel ${mobileTab !== "chat" ? "mobile-hidden" : ""}`}>
+          <div
+            className="panel-header"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+              flexWrap: "wrap"
+            }}
+          >
+            <div>
+              <strong>Genie Assistant</strong>
+              <div className="muted" style={{ fontSize: 12 }}>
+                Multi-turn AI ordering across {cityInput} hotels
+              </div>
+            </div>
+            <input
+              className="customer-phone-input"
+              type="tel"
+              aria-label="Customer mobile number for SMS alerts"
+              placeholder="Mobile (10 digits)"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              style={{
+                padding: "5px 9px",
+                borderRadius: 8,
+                border: "1px solid #d0d5dd",
+                fontSize: 12
+              }}
+            />
+          </div>
+
+          <div
+            className="hotel-strip"
+            style={{
+              display: "flex",
+              gap: 8,
+              overflowX: "auto",
+              padding: "8px 16px",
+              borderBottom: "1px solid #eef1f7",
+              background: "#fafbfe",
+              flexShrink: 0
+            }}
+          >
+            {FEATURED_HOTELS.map((hotel) => (
+              <button
+                key={hotel.restaurantId}
+                type="button"
+                disabled={sending}
+                onClick={() => sendChatMessage(hotel.prompt)}
+                style={{
+                  border: "1px solid #e4e7ef",
+                  background: "#fff",
+                  borderRadius: 10,
+                  padding: "6px 10px",
+                  textAlign: "left",
+                  cursor: "pointer",
+                  flexShrink: 0
+                }}
+              >
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#182032" }}>
+                  {hotel.name} · {hotel.rating} ★
+                </div>
+                <div style={{ fontSize: 11, color: "#667085" }}>{hotel.cuisine}</div>
+              </button>
+            ))}
+          </div>
+
+          <div className={`chat-scroll ${liveOrder ? "with-live-order" : ""}`}>
+            {memory && (
+              <div className="memory-banner">
+                <span>From your favorites — &ldquo;{memory.suggestionPrompt}&rdquo;</span>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  style={{ padding: "4px 10px", fontSize: 12 }}
+                  onClick={() => sendChatMessage(`Order ${memory.suggestionPrompt}`)}
+                >
+                  Add
+                </button>
+              </div>
+            )}
+
+            {messages.map((msg, idx) => {
+              const usedDishPhotos = new Set();
+              const dishCards = extractDishesFromTraces(msg.traces, usedDishPhotos);
+              const cleanedText = cleanChatMarkdown(msg.content);
+              return (
+                <div key={idx} className={`msg-block ${msg.role}`}>
+                  {msg.traces?.length > 0 && (
+                    <div className="trace-list">
+                      {msg.traces.map((trace, tIdx) => (
+                        <details
+                          key={tIdx}
+                          className={`trace-card ${trace.status === "blocked" ? "blocked" : ""}`}
+                        >
+                          <summary>
+                            {trace.status === "blocked" ? "!" : "✓"} {trace.tool}{" "}
+                            <span className="trace-args">{JSON.stringify(trace.args)}</span>
+                          </summary>
+                          <pre>{JSON.stringify(trace.result, null, 2)}</pre>
+                        </details>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className={`msg ${msg.role}`}>
+                    {cleanedText || (sending && idx === messages.length - 1 ? "Thinking..." : "")}
+
+                    {msg.showContinueOrder && (
+                      <div style={{ marginTop: 8 }}>
+                        <button
+                          type="button"
+                          className="primary-pill-btn"
+                          onClick={() => {
+                            setMessages((prev) =>
+                              prev.map((entry, entryIdx) => {
+                                if (entryIdx !== idx) return entry;
+                                const updated = { ...entry };
+                                delete updated.showContinueOrder;
+                                return updated;
+                              })
+                            );
+                            setMobileTab("chat");
+                            chatInputRef.current?.focus();
+                          }}
+                        >
+                          Continue Order
+                        </button>
+                      </div>
+                    )}
+
+                    {msg.pendingNonVegDish && (
+                      <div className="chat-confirm-actions">
+                        <button
+                          type="button"
+                          className="primary-pill-btn"
+                          disabled={addingDishId === msg.pendingNonVegDish.dishId}
+                          onClick={() => {
+                            const pendingDish = msg.pendingNonVegDish;
+                            setMessages((prev) =>
+                              prev.map((entry, entryIdx) => {
+                                if (entryIdx !== idx) return entry;
+                                const withoutPending = { ...entry };
+                                delete withoutPending.pendingNonVegDish;
+                                return withoutPending;
+                              })
+                            );
+                            handleQuickAddDish(pendingDish, false, true);
+                          }}
+                        >
+                          Yes, Add
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-btn"
+                          onClick={() => {
+                            const pendingDish = msg.pendingNonVegDish;
+                            setMessages((prev) => [
+                              ...prev.map((entry, entryIdx) => {
+                                if (entryIdx !== idx) return entry;
+                                const withoutPending = { ...entry };
+                                delete withoutPending.pendingNonVegDish;
+                                return withoutPending;
+                              }),
+                              {
+                                role: "assistant",
+                                content: `Okay, "${pendingDish.name}" was not added.`,
+                                traces: []
+                              }
+                            ]);
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+
+                    {msg.supportInquiry && !msg.supportInquiry.resolution && (
+                      <div className="chat-confirm-actions support-inquiry-actions">
+                        <button
+                          type="button"
+                          className="primary-pill-btn"
+                          onClick={() =>
+                            handleSupportInquiryResolution(idx, msg.supportInquiry, "Instant Redelivery")
+                          }
+                        >
+                          Instant Redelivery
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-btn"
+                          onClick={() =>
+                            handleSupportInquiryResolution(idx, msg.supportInquiry, "Full Refund")
+                          }
+                        >
+                          Full Refund
+                        </button>
+                      </div>
+                    )}
+
+                    {dishCards.length > 0 && (
+                      <>
+                        <div className="dish-grid">
+                          {dishCards.map((dish) => {
+                            const isAdded = cartDishIds.has(dish.dishId);
+                            const discountPct = getDishDiscountPercent(dish);
+                            const offerPrice =
+                              discountPct > 0
+                                ? Math.round(Number(dish.price) * (1 - discountPct / 100))
+                                : Number(dish.price);
+                            return (
+                              <div
+                                key={dish.dishId}
+                                className="dish-card"
+                                style={{ position: "relative" }}
+                              >
+                                {discountPct > 0 && (
+                                  <span
+                                    style={{
+                                      position: "absolute",
+                                      top: 8,
+                                      left: 8,
+                                      zIndex: 2,
+                                      background: "#157347",
+                                      color: "#fff",
+                                      fontSize: 10,
+                                      fontWeight: 800,
+                                      padding: "3px 7px",
+                                      borderRadius: 6
+                                    }}
+                                  >
+                                    {discountPct}% OFF
+                                  </span>
+                                )}
+                                <DishPhoto
+                                  name={dish.name}
+                                  photo={dish.photo}
+                                  resolvedPhoto={dish.resolvedPhoto}
+                                  usedPhotos={usedDishPhotos}
+                                  style={{ width: "100%", height: 112, objectFit: "cover" }}
+                                />
+                                <div className="dish-card-body">
+                                  <strong className="dish-card-title">
+                                    {dish.name} ({formatSpiceLabel(dish.spiceLevel)})
+                                  </strong>
+                                  <div className="dish-meta">
+                                    <span className="dot-veg">● {dish.diet}</span>
+                                    <span>{dish.etaMinutes || 25} min ETA</span>
+                                  </div>
+                                  <div className="dish-card-footer">
+                                    <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                                      <strong className="dish-price">₹{offerPrice}</strong>
+                                      {discountPct > 0 && (
+                                        <span
+                                          style={{
+                                            fontSize: 11,
+                                            color: "#667085",
+                                            textDecoration: "line-through"
+                                          }}
+                                        >
+                                          ₹{dish.price}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className={`dish-add-btn ${isAdded ? "added" : ""}`}
+                                      disabled={addingDishId === dish.dishId}
+                                      onClick={() => handleQuickAddDish(dish)}
+                                    >
+                                      {addingDishId === dish.dishId
+                                        ? "..."
+                                        : isAdded
+                                        ? "✓ Added"
+                                        : "+ Add"}
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="followup-actions">
+                          {cart.totalAmount > 0 && (
+                            <button
+                              type="button"
+                              className="primary-pill-btn"
+                              disabled={sending}
+                              onClick={() => sendChatMessage("Preview my order")}
+                            >
+                              Yes, preview order (₹{finalPayable})
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            disabled={sending}
+                            onClick={() => sendChatMessage("Swap for Paneer")}
+                          >
+                            Swap for Paneer
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            disabled={sending || addingDishId === "D_GNAAN_01"}
+                            onClick={handleAddBreadsBundle}
+                          >
+                            Add Garlic Naan
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            {liveOrder && (
+              <LiveOrderTracker
+                liveOrder={liveOrder}
+                cityName={cityInput}
+                customerPhone={customerPhone}
+                onVerifyOtp={handleVerifyOrderOtp}
+                onResendOtpSms={handleResendOtpSms}
+                onSendSupportMessage={(msg, options) => sendChatMessage(msg, options)}
+              />
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          <form
+            className="chat-input-bar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendChatMessage();
+            }}
+          >
+            <button
+              type="button"
+              onClick={handleVoiceSearch}
+              aria-label="Voice input"
+              style={{
+                width: 40,
+                height: 40,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: listening ? "#d92d20" : "#f2f4f7",
+                color: listening ? "#ffffff" : "#182032",
+                border: listening ? "1px solid #b42318" : "1px solid #d0d5dd",
+                borderRadius: "50%",
+                cursor: "pointer",
+                flexShrink: 0
+              }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <line x1="12" y1="17" x2="12" y2="22" />
+                <line x1="8" y1="22" x2="16" y2="22" />
+              </svg>
+            </button>
+            <input
+              ref={chatInputRef}
+              placeholder={`Order something spicy under ₹${budgetLimit} that arrives in 30 minutes...`}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+            <button type="submit" className="primary-btn" disabled={sending}>
+              {sending ? "Sending..." : "Send"}
+            </button>
+          </form>
+        </section>
+
+        <aside className={`panel ${mobileTab !== "cart" ? "mobile-hidden" : ""}`}>
+          <div className="panel-header">
+            <div>
+              <strong>Live Cart</strong>
+              <div className="muted" style={{ fontSize: 12 }}>
+                {cart.restaurantName
+                  ? `${cart.restaurantName} (${cityInput}) · ${cart.restaurantRating || 4.6} ★ · ${cart.etaMinutes} mins ETA`
+                  : "Start a chat to add items"}
+              </div>
+            </div>
+            {cartPanelTab === "cart" && cart.items?.length > 0 && (
+              <button
+                type="button"
+                className="secondary-btn"
+                style={{ padding: "4px 10px", fontSize: 12 }}
+                onClick={handleClearCart}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: 6,
+              padding: "8px 14px",
+              borderBottom: "1px solid #eef1f7",
+              background: "#fafbfe"
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setCartPanelTab("cart")}
+              style={{
+                flex: 1,
+                padding: "6px 10px",
+                borderRadius: 8,
+                border: "1px solid #d0d5dd",
+                background: cartPanelTab === "cart" ? "#d92d20" : "#ffffff",
+                color: cartPanelTab === "cart" ? "#ffffff" : "#182032",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer"
+              }}
+            >
+              Cart ({cartItemCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCartPanelTab("previous");
+                refreshOrderHistory();
+              }}
+              style={{
+                flex: 1,
+                padding: "6px 10px",
+                borderRadius: 8,
+                border: "1px solid #d0d5dd",
+                background: cartPanelTab === "previous" ? "#d92d20" : "#ffffff",
+                color: cartPanelTab === "previous" ? "#ffffff" : "#182032",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer"
+              }}
+            >
+              Previous Orders ({orderHistory.length})
+            </button>
+          </div>
+
+          <div className="cart-body">
+            {cartPanelTab === "previous" ? (
+              orderHistory.length === 0 ? (
+                <p className="muted">No previous orders yet.</p>
+              ) : (
+                <div style={{ display: "grid", gap: 8 }}>
+                  {orderHistory.map((ord) => {
+                    const orderedItemsText =
+                      Array.isArray(ord.items) && ord.items.length > 0
+                        ? ord.items.map((it) => `${it.name} × ${it.quantity || 1}`).join(", ")
+                        : ord.restaurantName || "Food Order";
+                    return (
+                      <div
+                        key={ord.orderId}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: 10,
+                          padding: "10px 12px",
+                          borderRadius: 10,
+                          background: "#ffffff",
+                          border: "1px solid #e4e7ef",
+                          fontSize: 12
+                        }}
+                      >
+                        <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 2 }}>
+                          <div style={{ color: "#182032", wordBreak: "break-word" }}>
+                            <strong>Items:</strong> {orderedItemsText}
+                          </div>
+                          <div style={{ fontSize: 11, color: "#344054" }}>
+                            <strong>Order ID:</strong> {ord.orderId}
+                          </div>
+                          <div style={{ fontSize: 11, color: "#157347" }}>
+                            <strong>Bill:</strong> ₹{Number(ord.totalAmount || 0).toFixed(2)}
+                          </div>
+                          <div className="muted" style={{ fontSize: 11 }}>
+                            <strong>Date:</strong> {formatOrderDate(ord.createdAt)} · {ord.status}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="secondary-btn"
+                          style={{
+                            padding: "6px 11px",
+                            fontSize: 11,
+                            fontWeight: 700,
+                            flexShrink: 0,
+                            whiteSpace: "nowrap"
+                          }}
+                          onClick={() => handleReorder(ord)}
+                        >
+                          Reorder
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            ) : (
+              <>
+                {cartNotice && (
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {cartNotice}
+                  </span>
+                )}
+                {cart.items?.length === 0 ? (
+                  <p className="muted">
+                    No items in your cart yet. Say paneer, misal, non-veg, roti, or click &ldquo;+ Add&rdquo;.
+                  </p>
+                ) : (
+                  <>
+                    {cart.items.map((item) => (
+                      <div key={item.dishId} className="cart-item">
+                        <div className="cart-item-left">
+                          <DishPhoto
+                            name={item.name}
+                            photo={item.photo}
+                            usedPhotos={usedCartPhotos}
+                            style={{
+                              width: 56,
+                              height: 56,
+                              borderRadius: 10,
+                              objectFit: "cover",
+                              flexShrink: 0
+                            }}
+                          />
+                          <div>
+                            <strong>{item.name}</strong>
+                            <div className="muted" style={{ fontSize: 12 }}>
+                              {formatSpiceLabel(item.spiceLevel)} · 100% {item.diet}
+                              {noPeanuts ? " · Peanut-Free" : ""}
+                            </div>
+                            <div className="qty-stepper">
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateQuantity(item.dishId, item.quantity - 1)}
+                              >
+                                −
+                              </button>
+                              <span>{item.quantity}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateQuantity(item.dishId, item.quantity + 1)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <strong>₹{(item.price * item.quantity).toFixed(2)}</strong>
+                      </div>
+                    ))}
+
+                    <form
+                      onSubmit={handleApplyCoupon}
+                      style={{ display: "flex", gap: 6, marginTop: 6 }}
+                    >
+                      <input
+                        placeholder="Coupon (GENIE50 / NAVI100 / FREEDEL)"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        style={{
+                          flex: 1,
+                          padding: "7px 10px",
+                          borderRadius: 8,
+                          border: "1px solid #d0d5dd",
+                          fontSize: 12
+                        }}
+                      />
+                      <button type="submit" className="secondary-btn" style={{ fontSize: 12 }}>
+                        Apply
+                      </button>
+                    </form>
+                    {couponMsg && (
+                      <div
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          color: appliedCoupon ? "#157347" : "#b42318"
+                        }}
+                      >
+                        {couponMsg}
+                      </div>
+                    )}
+
+                    <div className="summary-box">
+                      <div className="summary-row">
+                        <span>Item Total</span>
+                        <span>₹{Number(cart.itemTotal || 0).toFixed(2)}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span>Delivery Partner Fee</span>
+                        <span>₹{Number(cart.deliveryFee || 0).toFixed(2)}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span>Taxes &amp; GST</span>
+                        <span>₹{Number(cart.taxes || 0).toFixed(2)}</span>
+                      </div>
+                      {appliedCoupon && (
+                        <div className="summary-row" style={{ color: "#157347", fontWeight: 700 }}>
+                          <span>Coupon ({appliedCoupon.code})</span>
+                          <span>−₹{couponDiscount.toFixed(2)}</span>
+                        </div>
+                      )}
+                      <div className="summary-row total-row">
+                        <strong>Total</strong>
+                        <div className="total-right">
+                          {finalPayable <= budgetLimit && (
+                            <span className="pill green">✓ Under ₹{budgetLimit} Budget</span>
+                          )}
+                          <strong>₹{finalPayable.toFixed(2)}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {finalPayable > 2000 && (
+                      <span className="pill amber">
+                        Above ₹2,000 — requires second confirmation
+                      </span>
+                    )}
+
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      disabled={sending}
+                      onClick={() => sendChatMessage("Preview my order")}
+                    >
+                      Preview Order (₹{finalPayable})
+                    </button>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </aside>
+      </main>
+
+      <nav className="mobile-nav" aria-label="Mobile view switcher">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobileTab === "chat" ? "active" : ""}`}
+          onClick={() => setMobileTab("chat")}
+        >
+          Genie Chat
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobileTab === "cart" ? "active" : ""}`}
+          onClick={() => setMobileTab("cart")}
+        >
+          Cart ({cartItemCount} · ₹{finalPayable || 0})
+        </button>
+      </nav>
+    </>
+  );
+}
