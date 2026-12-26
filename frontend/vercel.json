@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://onrender.com"
+      "destination": "https://twiggy-genie-nugl.onrender.com/api/$1"
     },
     {
       "source": "/mcp",
-      "destination": "https://onrender.com"
+      "destination": "https://twiggy-genie-nugl.onrender.com/mcp"
     },
     {
       "source": "/(.*)",
