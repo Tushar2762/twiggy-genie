@@ -1,0 +1,16 @@
+﻿{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://onrender.com"
+    },
+    {
+      "source": "/mcp",
+      "destination": "https://onrender.com"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
