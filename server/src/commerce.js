@@ -20,6 +20,11 @@ const ORDER_FLOW = [
 ];
 
 const activeTimers = new Map();
+const PRESET_BIRYANI_DISH_IDS = new Set([
+  "D_VPULAV_01", "D_VPULAV_02", "D_VPULAV_03",
+  "D_CBIRYANI_01", "D_CBIRYANI_02", "D_CBIRYANI_03",
+  "D_MBIRYANI_01", "D_MBIRYANI_02", "D_EBIRYANI_01", "D_EBIRYANI_02"
+]);
 
 export function calculateTravelMinutes(distanceKm) {
   const km = Math.max(0.5, Number(distanceKm) || 3.0);
@@ -247,7 +252,39 @@ export async function getMenu(user, args = {}) {
 
 export async function addToCart(user, args = {}) {
   const quantity = Math.max(1, Math.min(20, Number(args.quantity) || 1));
-  const dish = await Dish.findOne({ dishId: String(args.dishId || "") }).lean();
+  const dishId = String(args.dishId || "").trim();
+  let dish = await Dish.findOne({ dishId }).lean();
+  if (
+    !dish &&
+    PRESET_BIRYANI_DISH_IDS.has(dishId) &&
+    String(args.name || "").trim() &&
+    Number.isFinite(Number(args.price)) && Number(args.price) > 0 &&
+    ["veg", "nonveg", "eggetarian"].includes(String(args.diet || "").toLowerCase())
+  ) {
+    const restaurantId = String(args.restaurantId || "R021").trim() || "R021";
+    const diet = String(args.diet).toLowerCase();
+    dish = await Dish.findOneAndUpdate(
+      { dishId },
+      {
+        $setOnInsert: {
+          dishId,
+          restaurantId,
+          name: String(args.name).trim(),
+          category: "Biryani & Rice",
+          price: Number(args.price),
+          discountPercent: Math.max(0, Math.min(100, Number(args.discountPercent) || 0)),
+          diet,
+          spiceLevel: String(args.spiceLevel || "medium"),
+          allergens: Array.isArray(args.allergens) ? args.allergens.map(String) : [],
+          etaMinutes: Number(args.etaMinutes) || 25,
+          prepTimeMinutes: Number(args.prepTimeMinutes || args.etaMinutes) || 20,
+          available: true,
+          photo: String(args.photo || "")
+        }
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    ).lean();
+  }
   if (!dish) {
     return { ok: false, error: "Dish not found" };
   }
@@ -312,7 +349,7 @@ export async function addToCart(user, args = {}) {
       diet: dish.diet,
       spiceLevel: dish.spiceLevel || "",
       allergens: dish.allergens,
-      imageUrl: dish.imageUrl || dish.image || "",
+      imageUrl: dish.imageUrl || dish.image || dish.photo || "",
       prepTimeMinutes: dish.prepTimeMinutes,
       nonVegConfirmed: isConfirmedNonVeg
     });
