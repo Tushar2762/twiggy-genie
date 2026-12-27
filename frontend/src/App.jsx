@@ -977,6 +977,23 @@ function isOrderStatusInquiry(text = "") {
   return /\bwhere\s+(?:is|are)\s+(?:my\s+)?orders?\b|\btrack(?:ing)?\s+(?:my\s+)?orders?\b|\border\s+status\b|\bmazhi\s+order\s+kuthe(?:\s+aahe)?\b|\bmazi\s+order\s+kuthe(?:\s+aahe)?\b/i.test(q);
 }
 
+function normalizeSpokenQuery(raw = "") {
+  return String(raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[.,!?]+$/g, "")
+    .replace(/\bnon[\s-]+veg(etarian)?\b/g, "nonveg")
+    .replace(/\bpure\s+veg(etarian)?\b/g, "veg")
+    .replace(/\bsweet(s)?\b|\bswits?\b|\bswwts?\b/g, "sweets")
+    .replace(/\bmis[ao]l\s*pa+v\b/g, "misal pav")
+    .replace(/\bpa+v\s*bhaji\b/g, "pav bhaji")
+    .replace(/\b[wv]ada\s*pa+v\b/g, "wada pav")
+    .replace(/\bmomo+s?\b|\bmum+o+s?\b/g, "momos")
+    .replace(/\bbir[iy]a+ni\b/g, "biryani")
+    .replace(/\bkolhapur[ie]\b/g, "kolhapuri");
+}
+
 function getUniqueCategoryDishes(dishes = []) {
   const seenIds = new Set();
   const seenNames = new Set();
@@ -2328,6 +2345,7 @@ export default function App() {
   const [addingDishId, setAddingDishId] = useState("");
   const [cartNotice, setCartNotice] = useState("");
   const [listening, setListening] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState("");
 
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -2359,7 +2377,6 @@ export default function App() {
   const [liveOrder, setLiveOrder] = useState(null);
   const streamAbortRef = useRef(null);
   const recognitionRef = useRef(null);
-  const micTimerRef = useRef(null);
   const chatEndRef = useRef(null);
   const chatInputRef = useRef(null);
 
@@ -2489,28 +2506,27 @@ export default function App() {
   }, [liveOrder?.orderId, token, customerPhone]);
 
   function stopVoiceRecognition() {
-    if (micTimerRef.current) {
-      clearTimeout(micTimerRef.current);
-      micTimerRef.current = null;
-    }
-    if (recognitionRef.current) {
+    const recognition = recognitionRef.current;
+    if (recognition) {
       try {
-        recognitionRef.current.stop();
+        recognition.stop();
       } catch {
         // Already stopped
       }
-      recognitionRef.current = null;
     }
     setListening(false);
   }
 
   function handleVoiceSearch() {
-    if (listening) {
+    if (recognitionRef.current) {
       stopVoiceRecognition();
       return;
     }
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) return;
+    if (!SpeechRec) {
+      setVoiceNotice("Voice input is not supported in this browser.");
+      return;
+    }
 
     try {
       const recognition = new SpeechRec();
@@ -2518,37 +2534,36 @@ export default function App() {
       recognition.lang = "en-IN";
       recognition.continuous = false;
       recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+      setVoiceNotice("");
       setListening(true);
 
-      micTimerRef.current = setTimeout(() => {
-        stopVoiceRecognition();
-      }, 6000);
-
       recognition.onresult = (event) => {
-        let transcript = "";
-        let hasFinal = false;
+        const transcriptParts = [];
         for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0]?.transcript || "";
-          if (event.results[i].isFinal) hasFinal = true;
+          const alternative = event.results[i][0]?.transcript;
+          if (alternative) transcriptParts.push(alternative);
         }
-        if (transcript.trim()) {
-          setInput(transcript.trim());
-        }
-        if (hasFinal) {
-          stopVoiceRecognition();
-        }
+        const transcript = normalizeSpokenQuery(transcriptParts.join(" "));
+        if (transcript) setInput(transcript);
       };
-      recognition.onspeechend = () => {
-        stopVoiceRecognition();
-      };
-      recognition.onerror = () => {
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setVoiceNotice("Microphone permission was denied. Allow microphone access and try again.");
+        }
+        recognitionRef.current = null;
         stopVoiceRecognition();
       };
       recognition.onend = () => {
-        stopVoiceRecognition();
+        recognitionRef.current = null;
+        setListening(false);
       };
       recognition.start();
-    } catch {
+    } catch (error) {
+      if (error?.name === "NotAllowedError" || error?.name === "SecurityError") {
+        setVoiceNotice("Microphone permission was denied. Allow microphone access and try again.");
+      }
+      recognitionRef.current = null;
       stopVoiceRecognition();
     }
   }
@@ -3783,6 +3798,11 @@ export default function App() {
               {sending ? "Sending..." : "Send"}
             </button>
           </form>
+          {voiceNotice && (
+            <div role="status" style={{ padding: "0 16px 8px", color: "#9a3412", fontSize: 12 }}>
+              {voiceNotice}
+            </div>
+          )}
         </section>
 
         <aside className={`panel ${mobileTab !== "cart" ? "mobile-hidden" : ""}`}>
