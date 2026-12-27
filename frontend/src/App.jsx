@@ -516,17 +516,43 @@ const BURGER_CATALOG_ITEMS = [
   }
 ];
 
-const EGG_BIRYANI_CATALOG_ITEMS = [
+const BIRYANI_CATALOG_ITEMS = [
+  {
+    dishId: "D_VBIRYANI_01",
+    restaurantId: "R021",
+    name: "Veg Dum Biryani",
+    price: 180,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 22,
+    available: true,
+    photo: "/imag/masala-rice.jpg"
+  },
+  {
+    dishId: "D_PBIRYANI_01",
+    restaurantId: "R021",
+    name: "Paneer Biryani",
+    price: 210,
+    discountPercent: 0,
+    diet: "veg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 24,
+    available: true,
+    photo: "/imag/Paneer-Tikka-Masala-with%20rice.jpg"
+  },
   {
     dishId: "D_EBIRYANI_01",
     restaurantId: "R021",
     name: "Egg Biryani",
-    price: 220,
+    price: 190,
     discountPercent: 0,
     diet: "eggetarian",
     spiceLevel: "spicy",
     allergens: ["egg"],
-    etaMinutes: 25,
+    etaMinutes: 22,
     available: true,
     photo: "/imag/eggs-biryani.jpg"
   },
@@ -534,12 +560,12 @@ const EGG_BIRYANI_CATALOG_ITEMS = [
     dishId: "D_EBIRYANI_02",
     restaurantId: "R021",
     name: "Egg Biryani Combo",
-    price: 250,
+    price: 230,
     discountPercent: 15,
     diet: "eggetarian",
     spiceLevel: "spicy",
     allergens: ["egg"],
-    etaMinutes: 28,
+    etaMinutes: 24,
     available: true,
     photo: "/imag/eggs-biryani-combo.jpg"
   },
@@ -547,12 +573,12 @@ const EGG_BIRYANI_CATALOG_ITEMS = [
     dishId: "D_EBIRYANI_03",
     restaurantId: "R021",
     name: "Normal Egg Biryani",
-    price: 190,
+    price: 180,
     discountPercent: 0,
     diet: "eggetarian",
-    spiceLevel: "spicy",
+    spiceLevel: "medium",
     allergens: ["egg"],
-    etaMinutes: 24,
+    etaMinutes: 21,
     available: true,
     photo: "/imag/normal-eggs-biryani.jpg"
   },
@@ -560,16 +586,44 @@ const EGG_BIRYANI_CATALOG_ITEMS = [
     dishId: "D_EBIRYANI_04",
     restaurantId: "R021",
     name: "Spicy Egg Biryani",
-    price: 230,
+    price: 210,
     discountPercent: 0,
     diet: "eggetarian",
     spiceLevel: "spicy",
     allergens: ["egg"],
-    etaMinutes: 26,
+    etaMinutes: 23,
     available: true,
     photo: "/imag/spicy-eggs-biryani.jpg"
+  },
+  {
+    dishId: "D_CBIRYANI_01",
+    restaurantId: "R021",
+    name: "Chicken Biryani",
+    price: 240,
+    discountPercent: 15,
+    diet: "nonveg",
+    spiceLevel: "medium",
+    allergens: [],
+    etaMinutes: 25,
+    available: true,
+    photo: "/imag/chicken-biryani.jpg"
+  },
+  {
+    dishId: "D_CBIRYANI_02",
+    restaurantId: "R021",
+    name: "Chicken Biryani Handi",
+    price: 290,
+    discountPercent: 0,
+    diet: "nonveg",
+    spiceLevel: "spicy",
+    allergens: [],
+    etaMinutes: 27,
+    available: true,
+    photo: "/imag/chicken-biryani-handi.jpg"
   }
 ];
+
+const EGG_BIRYANI_CATALOG_ITEMS = BIRYANI_CATALOG_ITEMS.filter((dish) => dish.diet === "eggetarian");
 
 const PAV_BHAJI_CATALOG_ITEMS = [
   {
@@ -1032,7 +1086,7 @@ function getStrictVegDishes() {
   ]).filter((dish) => String(dish.diet || "").toLowerCase() === "veg");
 }
 
-function getCategoryPresetDishes(text = "") {
+function getCategoryPresetDishes(text = "", userDiet = "") {
   const q = String(text || "").toLowerCase().trim();
   if (/\bnon[\s-]*veg\b/.test(q)) {
     return { label: "Non-Veg Specials", dishes: getUniqueCategoryDishes(NONVEG_CATALOG_ITEMS) };
@@ -1086,6 +1140,20 @@ function getCategoryPresetDishes(text = "") {
       label: "Egg Biryani",
       dishes: getUniqueCategoryDishes(EGG_BIRYANI_CATALOG_ITEMS)
     };
+  }
+
+  if (/\bbiryani\b/i.test(q)) {
+    const vegDishes = BIRYANI_CATALOG_ITEMS.filter((dish) => dish.diet === "veg");
+    const eggDishes = EGG_BIRYANI_CATALOG_ITEMS;
+    const nonVegIds = new Set(["D_CBIRYANI_01", "D_CBIRYANI_02"]);
+    const dishes = userDiet === "veg" || userDiet === "jain"
+      ? vegDishes
+      : userDiet === "nonveg"
+      ? BIRYANI_CATALOG_ITEMS.filter((dish) => dish.diet === "veg" || dish.diet === "eggetarian" && dish.dishId === "D_EBIRYANI_01" || nonVegIds.has(dish.dishId))
+      : userDiet === "eggetarian"
+      ? [...vegDishes, ...eggDishes]
+      : BIRYANI_CATALOG_ITEMS;
+    return { label: "Biryani & Rice", dishes: getUniqueCategoryDishes(dishes) };
   }
 
   if (/\b(?:biryani|briyani|pulao|rice)\b/i.test(q)) {
@@ -1187,6 +1255,8 @@ const CATEGORY_IMAGE_POOLS = {
   rice: [
     "/imag/masala-rice.jpg",
     "/imag/Paneer-Tikka-Masala-with%20rice.jpg",
+    "/imag/chicken-biryani.jpg",
+    "/imag/chicken-biryani-handi.jpg",
     "/imag/chicken-combo.avif",
     "/imag/kolhapure-non-veg.jpg",
     "/imag/chicken-ran.jpg",
@@ -1287,6 +1357,10 @@ function pickLocalDishPhoto(name = "", explicitPhoto = "", usedPhotos = null) {
     exactDishPhoto = "/imag/eggs-biryani-combo.jpg";
   } else if (isEggBiryani) {
     exactDishPhoto = "/imag/eggs-biryani.jpg";
+  } else if (hasWholeTerm(text, "chicken biryani handi")) {
+    exactDishPhoto = "/imag/chicken-biryani-handi.jpg";
+  } else if (hasAnyWholeTerm(text, ["chicken biryani", "chicken-briyani"])) {
+    exactDishPhoto = "/imag/chicken-biryani.jpg";
   } else if (
     hasAnyWholeTerm(text, ["mutton biryani", "mutton-biryani", "mutton briyani", "mutton-briyani"]) &&
     hasWholeTerm(text, "special")
@@ -2978,7 +3052,8 @@ export default function App() {
       q.includes("confirm") ||
       q.includes("delivered");
 
-    const preset = !isOrderAction ? getCategoryPresetDishes(q) : null;
+    const userDiet = String(user?.diet || "").toLowerCase();
+    const preset = !isOrderAction ? getCategoryPresetDishes(q, userDiet) : null;
     const includeEggBiryani = !isOrderAction && isRiceBiryaniText(q);
     if (preset) {
       setInput("");
