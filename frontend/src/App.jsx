@@ -2909,6 +2909,53 @@ export default function App() {
       return;
     }
 
+    const riderRequest = /\b(?:delivery\s+partner|rider\s+(?:name|number|contact|phone)|delivery\s+boy|contact\s+number|phone\s+number|call\s+rider|delivery\s+man)\b/i.test(text);
+    if (riderRequest) {
+      setInput("");
+      const order = liveOrder || orderHistory?.[0];
+      if (!order) {
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: text, traces: [] },
+          {
+            role: "assistant",
+            content: "Tumhi aajun kontihi order kele nahi. Khali 'Continue Order' var click karun tumchi order suru kara.",
+            traces: [],
+            showContinueOrder: true
+          }
+        ]);
+        return;
+      }
+
+      const st = String(order.status || "").toUpperCase();
+      if (st === "OUT_FOR_DELIVERY" || st === "DELIVERED") {
+        const riderName = String(order.rider?.name || "Sagar Shinde");
+        const riderPhone = String(order.rider?.phone || order.rider?.phoneNumber || "+91 98192 73510");
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: text, traces: [] },
+          {
+            role: "assistant",
+            content: `Delivery Partner: ${riderName} | Contact Number: ${riderPhone} (Order: ${order.orderId})`,
+            traces: [],
+            riderContact: { name: riderName, phone: riderPhone }
+          }
+        ]);
+        return;
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: text, traces: [] },
+        {
+          role: "assistant",
+          content: `Your order is currently ${st}. The delivery partner's name and contact number will be available once the order is OUT_FOR_DELIVERY.`,
+          traces: []
+        }
+      ]);
+      return;
+    }
+
     const q = String(text || "").toLowerCase().trim();
     const isOrderAction =
       q.includes("preview") ||
@@ -3468,6 +3515,18 @@ export default function App() {
                         >
                           Continue Order
                         </button>
+                      </div>
+                    )}
+
+                    {msg.riderContact && (
+                      <div style={{ marginTop: 8 }}>
+                        <a
+                          href={`tel:${String(msg.riderContact.phone).replace(/[^+\d]/g, "")}`}
+                          className="primary-pill-btn"
+                          style={{ display: "inline-block", textDecoration: "none" }}
+                        >
+                          Call Rider
+                        </a>
                       </div>
                     )}
 
