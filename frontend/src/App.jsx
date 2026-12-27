@@ -1194,18 +1194,15 @@ function getCategoryPresetDishes(text = "", userDiet = "") {
     };
   }
 
-  if (/\bbiryani\b/i.test(q)) {
-    const vegDishes = BIRYANI_CATALOG_ITEMS.filter((dish) => dish.diet === "veg");
+  if (/\b(?:biryani|briyani|pulav|pulao)\b/i.test(q)) {
+    const vegPulavIds = new Set(["D_VPULAV_01", "D_VPULAV_02", "D_VPULAV_03"]);
     const nonVegDietIds = new Set([
-      "D_VPULAV_01", "D_VPULAV_02", "D_VPULAV_03",
+      ...vegPulavIds,
       "D_CBIRYANI_01", "D_CBIRYANI_02", "D_CBIRYANI_03",
       "D_MBIRYANI_01", "D_MBIRYANI_02", "D_EBIRYANI_01", "D_EBIRYANI_02"
     ]);
-    const dishes = userDiet === "veg" || userDiet === "jain"
-      ? vegDishes
-      : userDiet === "nonveg"
-      ? BIRYANI_CATALOG_ITEMS.filter((dish) => nonVegDietIds.has(dish.dishId))
-      : vegDishes;
+    const allowedIds = userDiet === "nonveg" ? nonVegDietIds : vegPulavIds;
+    const dishes = BIRYANI_CATALOG_ITEMS.filter((dish) => allowedIds.has(dish.dishId));
     return { label: "Biryani & Rice", dishes: getUniqueCategoryDishes(dishes) };
   }
 
