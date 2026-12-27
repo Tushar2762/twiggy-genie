@@ -1100,6 +1100,8 @@ function normalizeSpokenQuery(raw = "") {
     .replace(/\bkolhapur[ie]\b/g, "kolhapuri");
 }
 
+const toTenDigitMobile = (val) => String(val || "").replace(/\D/g, "").slice(-10);
+
 function getUniqueCategoryDishes(dishes = []) {
   const seenIds = new Set();
   const seenNames = new Set();
@@ -2479,7 +2481,7 @@ export default function App() {
   const [cityInput, setCityInput] = useState("Navi Mumbai");
   const [addressInput, setAddressInput] = useState("Kopar Khairane, Navi Mumbai");
   const [customerPhone, setCustomerPhone] = useState(
-    () => localStorage.getItem("twiggy_customer_phone") || ""
+    () => toTenDigitMobile(localStorage.getItem("twiggy_customer_phone"))
   );
   const [locating, setLocating] = useState(false);
   const [locationMsg, setLocationMsg] = useState("");
@@ -2524,10 +2526,16 @@ export default function App() {
   const chatInputRef = useRef(null);
 
   useEffect(() => {
-    if (customerPhone) {
-      localStorage.setItem("twiggy_customer_phone", customerPhone);
-    }
+    if (customerPhone) localStorage.setItem("twiggy_customer_phone", customerPhone);
+    else localStorage.removeItem("twiggy_customer_phone");
   }, [customerPhone]);
+
+  useEffect(() => {
+    const savedMobile = toTenDigitMobile(
+      user?.phone || user?.mobile || user?.phoneNumber || ""
+    );
+    if (savedMobile.length === 10) setCustomerPhone(savedMobile);
+  }, [user?._id, user?.id, user?.phone, user?.mobile, user?.phoneNumber]);
 
   async function apiFetch(url, options = {}, activeToken = token) {
     const res = await fetch(url, {
@@ -2576,9 +2584,10 @@ export default function App() {
       setUser(profileRes.user);
       setCityInput(profileRes.user.city || "Navi Mumbai");
       setAddressInput(profileRes.user.address || "");
-      if (profileRes.user.phone) {
-        setCustomerPhone(profileRes.user.phone);
-      }
+      const savedMobile = toTenDigitMobile(
+        profileRes.user.phone || profileRes.user.mobile || profileRes.user.phoneNumber || ""
+      );
+      setCustomerPhone(savedMobile);
       setCart(cartRes);
       setMemory(memRes.memory || null);
       refreshOrderHistory(activeToken);
@@ -2944,6 +2953,7 @@ export default function App() {
   async function handleAuthSubmit(e) {
     e.preventDefault();
     setAuthError("");
+    if (authMode === "signup") setCustomerPhone(toTenDigitMobile(authForm.phone));
     try {
       const payload =
         authMode === "signup"
@@ -2974,11 +2984,11 @@ export default function App() {
       setCityInput(data.user.city || "Navi Mumbai");
       setAddressInput(data.user.address || "");
 
-      const savedPhone = (authForm.phone || data.user?.phone || "").trim();
-      if (savedPhone) {
-        setCustomerPhone(savedPhone);
-        localStorage.setItem("twiggy_customer_phone", savedPhone);
-      }
+      const savedPhone = toTenDigitMobile(
+        data.user?.phone || data.user?.mobile || data.user?.phoneNumber ||
+        (authMode === "signup" ? authForm.phone : "")
+      );
+      setCustomerPhone(savedPhone);
     } catch (err) {
       setAuthError(err.message);
     }

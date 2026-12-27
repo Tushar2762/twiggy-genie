@@ -5,16 +5,22 @@ import { User } from "./models.js";
 
 const router = express.Router();
 
+function toTenDigitMobile(value) {
+  return String(value || "").replace(/\D/g, "").slice(-10);
+}
+
 function getJwtSecret() {
   return process.env.JWT_SECRET || "twiggy_genie_dev_secret_key";
 }
 
 function serializeUser(user) {
+  const mobile = toTenDigitMobile(user.mobile || user.phone || user.phoneNumber || "");
   return {
     _id: user._id,
     id: user._id,
     name: user.name,
-    phone: user.phone || "",
+    phone: mobile,
+    mobile,
     email: user.email,
     city: user.city || "Navi Mumbai",
     address: user.address || "Kopar Khairane, Navi Mumbai",
@@ -49,6 +55,8 @@ router.post("/auth/signup", async (req, res) => {
     const {
       name,
       phone = "",
+      mobile = "",
+      phoneNumber = "",
       email,
       password,
       city = "Navi Mumbai",
@@ -71,6 +79,7 @@ router.post("/auth/signup", async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(String(password), 10);
+    const cleanMobile = toTenDigitMobile(phone || mobile || phoneNumber);
     const cleanAllergens = Array.isArray(allergens)
       ? allergens.map((a) => String(a).trim().toLowerCase()).filter(Boolean)
       : String(allergens || "")
@@ -80,7 +89,8 @@ router.post("/auth/signup", async (req, res) => {
 
     const user = await User.create({
       name: String(name).trim(),
-      phone: String(phone).trim(),
+      phone: cleanMobile,
+      mobile: cleanMobile,
       email: cleanEmail,
       passwordHash,
       password: passwordHash,
@@ -126,6 +136,13 @@ router.post("/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
+    const cleanMobile = toTenDigitMobile(user.mobile || user.phone || user.phoneNumber || "");
+    if (user.phone !== cleanMobile || user.mobile !== cleanMobile) {
+      user.phone = cleanMobile;
+      user.mobile = cleanMobile;
+      await user.save();
+    }
+
     const token = jwt.sign({ userId: String(user._id) }, getJwtSecret(), {
       expiresIn: "30d"
     });
@@ -142,11 +159,16 @@ router.get("/profile", requireAuth, async (req, res) => {
 
 router.put("/profile", requireAuth, async (req, res) => {
   try {
-    const allowed = ["name", "phone", "city", "address", "diet", "budget"];
+    const allowed = ["name", "city", "address", "diet", "budget"];
     for (const key of allowed) {
       if (req.body?.[key] !== undefined) {
         req.user[key] = key === "budget" ? Number(req.body[key]) || 300 : String(req.body[key]).trim();
       }
+    }
+    if (req.body?.phone !== undefined || req.body?.mobile !== undefined || req.body?.phoneNumber !== undefined) {
+      const cleanMobile = toTenDigitMobile(req.body.phone || req.body.mobile || req.body.phoneNumber);
+      req.user.phone = cleanMobile;
+      req.user.mobile = cleanMobile;
     }
     if (Array.isArray(req.body?.allergens)) {
       req.user.allergens = req.body.allergens

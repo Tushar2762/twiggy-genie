@@ -3,6 +3,13 @@ import mongoose from "mongoose";
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, default: "Twiggy User" },
+    phone: { type: String, default: "" },
+    mobile: {
+      type: String,
+      default: function defaultMobile() {
+        return this.phone || "";
+      }
+    },
     email: { type: String, sparse: true, unique: true },
     passwordHash: { type: String },
     address: { type: String, default: "Indiranagar, Bengaluru" },
