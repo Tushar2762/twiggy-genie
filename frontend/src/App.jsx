@@ -991,8 +991,38 @@ function getUniqueCategoryDishes(dishes = []) {
   });
 }
 
+function isNonVegQuery(text = "") {
+  const q = String(text || "").toLowerCase().trim();
+  return /\bnon[\s-]*veg\b/.test(q);
+}
+
+function isVegQuery(text = "") {
+  const q = String(text || "").toLowerCase().trim();
+  return !isNonVegQuery(q) && /\b(pure\s+)?veg(etarian)?\b/.test(q);
+}
+
+function getStrictVegDishes() {
+  return getUniqueCategoryDishes([
+    ...SWEET_CATALOG_ITEMS,
+    ...STREET_FOOD_CATALOG_ITEMS,
+    ...PIZZA_CATALOG_ITEMS,
+    ...BURGER_CATALOG_ITEMS,
+    ...PAV_BHAJI_CATALOG_ITEMS,
+    ...MISAL_CATALOG_ITEMS,
+    ...PANEER_CATALOG_ITEMS,
+    ...BREADS_CATALOG_ITEMS,
+    ...SOUTH_INDIAN_CATALOG_ITEMS
+  ]).filter((dish) => String(dish.diet || "").toLowerCase() === "veg");
+}
+
 function getCategoryPresetDishes(text = "") {
   const q = String(text || "").toLowerCase().trim();
+  if (/\bnon[\s-]*veg\b/.test(q)) {
+    return { label: "Non-Veg Specials", dishes: getUniqueCategoryDishes(NONVEG_CATALOG_ITEMS) };
+  }
+  if (/\b(pure\s+)?veg(etarian)?\b/.test(q) && !/\b(chicken|mutton|fish|egg)\b/.test(q)) {
+    return { label: "Vegetarian Specials", dishes: getStrictVegDishes() };
+  }
   if (/\bpizzas?\b/i.test(q)) {
     return { label: "Pizza", dishes: getUniqueCategoryDishes(PIZZA_CATALOG_ITEMS) };
   }
@@ -2153,7 +2183,7 @@ async function fetchRiceCategoryDishes(token, city) {
   });
 }
 
-function extractDishesFromTraces(traces = [], usedPhotos = new Set()) {
+function extractDishesFromTraces(traces = [], usedPhotos = new Set(), query = "") {
   const seenIds = new Set();
   const seenNames = new Set();
   const dishes = [];
@@ -2166,6 +2196,10 @@ function extractDishesFromTraces(traces = [], usedPhotos = new Set()) {
       (Array.isArray(trace.result) && trace.result) ||
       [];
     for (const dish of rawList) {
+      if (isVegQuery(query) && (
+        String(dish?.diet || "").toLowerCase() !== "veg" ||
+        /\b(fish|surmai|pomfret|bangda|prawns?|shrimp|crab|seafood|chicken|mutton|lamb|keema|egg|eggs|anda|non[\s-]*veg)\b/i.test(String(dish?.name || ""))
+      )) continue;
       const id = dish?.dishId || dish?.id || "";
       const normalizedId = String(id).trim().toLowerCase();
       const normalizedName = String(dish?.name || "")
@@ -2875,7 +2909,7 @@ export default function App() {
       return;
     }
 
-    const q = text.toLowerCase().trim();
+    const q = String(text || "").toLowerCase().trim();
     const isOrderAction =
       q.includes("preview") ||
       q === "yes" ||
@@ -3387,7 +3421,10 @@ export default function App() {
 
             {messages.map((msg, idx) => {
               const usedDishPhotos = new Set();
-              const dishCards = extractDishesFromTraces(msg.traces, usedDishPhotos);
+              const userQuery = msg.role === "assistant"
+                ? [...messages.slice(0, idx)].reverse().find((entry) => entry.role === "user")?.content || ""
+                : "";
+              const dishCards = extractDishesFromTraces(msg.traces, usedDishPhotos, userQuery);
               const cleanedText = cleanChatMarkdown(msg.content);
               return (
                 <div key={idx} className={`msg-block ${msg.role}`}>
@@ -3506,7 +3543,10 @@ export default function App() {
                     {dishCards.length > 0 && (
                       <>
                         <div className="dish-grid">
-                          {dishCards.map((dish) => {
+                          {dishCards.filter((dish) => !isVegQuery(userQuery) || (
+                            String(dish.diet || "").toLowerCase() === "veg" &&
+                            !/\b(fish|surmai|pomfret|bangda|prawns?|shrimp|crab|seafood|chicken|mutton|lamb|keema|egg|eggs|anda|non[\s-]*veg)\b/i.test(String(dish.name || ""))
+                          )).map((dish) => {
                             const isAdded = cartDishIds.has(dish.dishId);
                             const discountPct = getDishDiscountPercent(dish);
                             const offerPrice =
