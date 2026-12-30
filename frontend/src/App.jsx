@@ -2473,7 +2473,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState("signup");
   const [authError, setAuthError] = useState("");
   const [authForm, setAuthForm] = useState({
-    name: "Tushar",
+    name: "",
     phone: "",
     email: "",
     password: "",
@@ -3413,7 +3413,10 @@ export default function App() {
             <button
               type="button"
               className={`tab-btn ${authMode === "signup" ? "active" : ""}`}
-              onClick={() => setAuthMode("signup")}
+              onClick={() => {
+                setAuthForm((current) => ({ ...current, name: "" }));
+                setAuthMode("signup");
+              }}
             >
               Sign Up
             </button>
@@ -3426,7 +3429,11 @@ export default function App() {
             </button>
           </div>
 
-          <form className="form-grid" onSubmit={handleAuthSubmit}>
+          <form
+            className="form-grid"
+            onSubmit={handleAuthSubmit}
+            autoComplete={authMode === "signup" ? "off" : undefined}
+          >
             {authMode === "signup" && (
               <>
                 <input
@@ -3454,6 +3461,7 @@ export default function App() {
             <input
               type="password"
               placeholder="Password"
+              autoComplete={authMode === "signup" ? "new-password" : undefined}
               value={authForm.password}
               onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
               required
