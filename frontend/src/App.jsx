@@ -2538,10 +2538,10 @@ export default function App() {
 
   useEffect(() => {
     const savedMobile = toTenDigitMobile(
-      user?.phone || user?.mobile || user?.phoneNumber || ""
+      user?.phone || user?.mobile || ""
     );
     if (savedMobile.length === 10) setCustomerPhone(savedMobile);
-  }, [user?._id, user?.id, user?.phone, user?.mobile, user?.phoneNumber]);
+  }, [user?._id, user?.id, user?.phone, user?.mobile]);
 
   async function apiFetch(url, options = {}, activeToken = token) {
     const res = await fetch(url, {
@@ -2591,7 +2591,7 @@ export default function App() {
       setCityInput(profileRes.user.city || "Navi Mumbai");
       setAddressInput(profileRes.user.address || "");
       const savedMobile = toTenDigitMobile(
-        profileRes.user.phone || profileRes.user.mobile || profileRes.user.phoneNumber || ""
+        profileRes.user.phone || profileRes.user.mobile || ""
       );
       setCustomerPhone(savedMobile);
       setCart(cartRes);
@@ -3057,8 +3057,7 @@ export default function App() {
       setAddressInput(data.user.address || "");
 
       const savedPhone = toTenDigitMobile(
-        data.user?.phone || data.user?.mobile || data.user?.phoneNumber ||
-        (authMode === "signup" ? authForm.phone : "")
+        data.user?.phone || data.user?.mobile || ""
       );
       setCustomerPhone(savedPhone);
     } catch (err) {
@@ -3414,7 +3413,7 @@ export default function App() {
               type="button"
               className={`tab-btn ${authMode === "signup" ? "active" : ""}`}
               onClick={() => {
-                setAuthForm((current) => ({ ...current, name: "" }));
+                setAuthForm((current) => ({ ...current, name: "", phone: "" }));
                 setAuthMode("signup");
               }}
             >
@@ -3423,7 +3422,10 @@ export default function App() {
             <button
               type="button"
               className={`tab-btn ${authMode === "login" ? "active" : ""}`}
-              onClick={() => setAuthMode("login")}
+              onClick={() => {
+                setAuthForm((current) => ({ ...current, phone: "" }));
+                setAuthMode("login");
+              }}
             >
               Log In
             </button>
@@ -3444,7 +3446,8 @@ export default function App() {
                 />
                 <input
                   type="tel"
-                  placeholder="Mobile Number (e.g. 8446222762)"
+                  placeholder="e.g. 9876543210"
+                  autoComplete="off"
                   value={authForm.phone}
                   onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
                   required
