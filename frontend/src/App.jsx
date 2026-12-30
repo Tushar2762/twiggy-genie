@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 
+const getDiscountedPrice = (price, discountPercent) => {
+  const base = Number(price) || 0;
+  const pct = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+  return pct > 0 ? Math.round(base * (1 - pct / 100)) : base;
+};
+
 const ORDER_STEPS = [
   { key: "PLACED", label: "Order Placed" },
   { key: "ACCEPTED", label: "Accepted" },
@@ -2801,6 +2807,9 @@ export default function App() {
       return;
     }
 
+    const originalPrice = Number(dish.originalPrice ?? dish.mrp ?? dish.price) || 0;
+    const discountPercent = Number(dish.discountPercent) || 0;
+    const finalUnitPrice = getDiscountedPrice(originalPrice, discountPercent);
     setAddingDishId(dish.dishId);
     setCartNotice("");
     try {
@@ -2810,8 +2819,9 @@ export default function App() {
           dishId: dish.dishId,
           restaurantId: dish.restaurantId || "R021",
           name: dish.name,
-          price: Number(dish.price) || 0,
-          discountPercent: Number(dish.discountPercent) || 0,
+          price: finalUnitPrice,
+          originalPrice,
+          discountPercent,
           diet: dish.diet || "veg",
           spiceLevel: dish.spiceLevel || "medium",
           allergens: Array.isArray(dish.allergens) ? dish.allergens : [],
@@ -2839,7 +2849,9 @@ export default function App() {
           restaurantId,
           restaurantName: dish.restaurantName || "Kolhapur Spice House",
           name: dish.name,
-          price: Number(dish.price) || 0,
+          price: finalUnitPrice,
+          originalPrice,
+          discountPercent,
           quantity: 1,
           diet: dish.diet || "veg",
           spiceLevel: dish.spiceLevel || "medium",
@@ -3418,7 +3430,7 @@ export default function App() {
             {authMode === "signup" && (
               <>
                 <input
-                  placeholder="Name"
+                  placeholder="e.g. Aarav Patil"
                   value={authForm.name}
                   onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
                   required
@@ -3837,10 +3849,7 @@ export default function App() {
                           )).map((dish) => {
                             const isAdded = cartDishIds.has(dish.dishId);
                             const discountPct = getDishDiscountPercent(dish);
-                            const offerPrice =
-                              discountPct > 0
-                                ? Math.round(Number(dish.price) * (1 - discountPct / 100))
-                                : Number(dish.price);
+                            const offerPrice = getDiscountedPrice(dish.originalPrice ?? dish.mrp ?? dish.price, discountPct);
                             return (
                               <div
                                 key={dish.dishId}
@@ -4199,7 +4208,14 @@ export default function App() {
                             </div>
                           </div>
                         </div>
-                        <strong>₹{(item.price * item.quantity).toFixed(2)}</strong>
+                        <div style={{ textAlign: "right" }}>
+                          <strong>{(Number(item.price || 0) * item.quantity).toFixed(2)}</strong>
+                          {Number(item.discountPercent) > 0 && (
+                            <div className="muted" style={{ fontSize: 11, textDecoration: "line-through" }}>
+                              {(Number(item.originalPrice || 0) * item.quantity).toFixed(2)}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
 

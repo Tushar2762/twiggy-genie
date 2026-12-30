@@ -11,6 +11,12 @@ import {
 
 export const orderEvents = new EventEmitter();
 
+const getDiscountedPrice = (price, discountPercent) => {
+  const base = Number(price) || 0;
+  const pct = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+  return pct > 0 ? Math.round(base * (1 - pct / 100)) : base;
+};
+
 const ORDER_FLOW = [
   "PLACED",
   "ACCEPTED",
@@ -335,16 +341,24 @@ export async function addToCart(user, args = {}) {
   }
 
   const existing = cart.items.find((i) => i.dishId === dish.dishId);
+  const originalPrice = Number(dish.price ?? args.originalPrice ?? args.price) || 0;
+  const discountPercent = Math.max(0, Math.min(100, Number(dish.discountPercent ?? args.discountPercent) || 0));
+  const finalUnitPrice = getDiscountedPrice(originalPrice, discountPercent);
   if (existing) {
     existing.quantity += quantity;
     existing.nonVegConfirmed = existing.nonVegConfirmed || isConfirmedNonVeg;
+    existing.price = finalUnitPrice;
+    existing.originalPrice = originalPrice;
+    existing.discountPercent = discountPercent;
   } else {
     cart.items.push({
       dishId: dish.dishId,
       restaurantId: restaurant.restaurantId,
       restaurantName: restaurant.name,
       name: dish.name,
-      price: dish.price,
+      price: finalUnitPrice,
+      originalPrice,
+      discountPercent,
       quantity,
       diet: dish.diet,
       spiceLevel: dish.spiceLevel || "",
