@@ -6,6 +6,17 @@ const getDiscountedPrice = (price, discountPercent) => {
   return pct > 0 ? Math.round(base * (1 - pct / 100)) : base;
 };
 
+const LANDING_MENU_PREVIEW_ITEMS = [
+  { dishId: "D_MISAL_01", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Special Misal Pav", price: 120, discountPercent: 0, diet: "veg", spiceLevel: "spicy", etaMinutes: 20, location: "Vashi", photo: "/imag/Special-misal.jpg" },
+  { dishId: "D_VPULAV_03", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Masala Veg Pulav", price: 175, discountPercent: 15, diet: "veg", spiceLevel: "spicy", etaMinutes: 21, location: "Vashi", photo: "/imag/masala-pulav.jpg" },
+  { dishId: "D_CBIRYANI_02", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Chicken Biryani Handi", price: 290, discountPercent: 0, diet: "nonveg", spiceLevel: "spicy", etaMinutes: 27, location: "Nerul", photo: "/imag/chicken-biryani-handi.jpg" },
+  { dishId: "D_CBIRYANI_01", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Chicken Biryani", price: 240, discountPercent: 15, diet: "nonveg", spiceLevel: "medium", etaMinutes: 25, location: "Nerul", photo: "/imag/chicken-biryani.jpg" },
+  { dishId: "D_MBIRYANI_01", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Mutton Biryani Handi", price: 360, discountPercent: 15, diet: "nonveg", spiceLevel: "spicy", etaMinutes: 29, location: "Belapur", photo: "/imag/mutton-biryani-handi.jpg" },
+  { dishId: "D_EBIRYANI_01", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Egg Biryani", price: 190, discountPercent: 0, diet: "eggetarian", spiceLevel: "spicy", etaMinutes: 22, location: "Vashi", photo: "/imag/eggs-biryani.jpg" },
+  { dishId: "D_VPULAV_01", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Veg Pulav", price: 160, discountPercent: 0, diet: "veg", spiceLevel: "mild", etaMinutes: 20, location: "Kopar Khairane", photo: "/imag/veg-pulav.jpg" },
+  { dishId: "D_PANEER_01", restaurantId: "R021", restaurantName: "Kolhapur Spice House", name: "Paneer Tikka Masala", price: 230, discountPercent: 0, diet: "veg", spiceLevel: "medium", etaMinutes: 23, location: "Vashi", photo: "/imag/paneer-tikka-masala-3.jpg" }
+];
+
 const ORDER_STEPS = [
   { key: "PLACED", label: "Order Placed" },
   { key: "ACCEPTED", label: "Accepted" },
@@ -2473,6 +2484,17 @@ export default function App() {
   const [authMode, setAuthMode] = useState("signup");
   const [authView, setAuthView] = useState(null);
   const [pendingCartDish, setPendingCartDish] = useState(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 769px)").matches
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [menuSlideIndex, setMenuSlideIndex] = useState(0);
+  const menuCarouselViewportRef = useRef(null);
+  const [menuSlideDistance, setMenuSlideDistance] = useState(0);
+  const [isMenuPaused, setIsMenuPaused] = useState(false);
+  const [showAllMobileMenu, setShowAllMobileMenu] = useState(false);
   const [authError, setAuthError] = useState("");
   const [authForm, setAuthForm] = useState({
     name: "",
@@ -2926,7 +2948,48 @@ export default function App() {
 
     revealItems.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, [authView]);
+  }, [authView, showAllMobileMenu]);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 769px)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateDesktop = (event) => setIsDesktopViewport(event.matches);
+    const updateReducedMotion = (event) => setPrefersReducedMotion(event.matches);
+    setIsDesktopViewport(desktopQuery.matches);
+    setPrefersReducedMotion(reducedMotionQuery.matches);
+    desktopQuery.addEventListener?.("change", updateDesktop);
+    reducedMotionQuery.addEventListener?.("change", updateReducedMotion);
+    return () => {
+      desktopQuery.removeEventListener?.("change", updateDesktop);
+      reducedMotionQuery.removeEventListener?.("change", updateReducedMotion);
+    };
+  }, []);
+
+  const landingMenuMaxIndex = Math.max(0, LANDING_MENU_PREVIEW_ITEMS.length - 3);
+  useEffect(() => {
+    if (!isDesktopViewport) return undefined;
+    const viewport = menuCarouselViewportRef.current;
+    if (!viewport) return undefined;
+    const updateDistance = () => setMenuSlideDistance(viewport.clientWidth / 3 + 20 / 3);
+    updateDistance();
+    const resizeObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(updateDistance)
+      : null;
+    resizeObserver?.observe(viewport);
+    window.addEventListener("resize", updateDistance);
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", updateDistance);
+    };
+  }, [isDesktopViewport]);
+
+  useEffect(() => {
+    if (!isDesktopViewport || isMenuPaused || prefersReducedMotion || user || authView !== null) return undefined;
+    const intervalId = window.setInterval(() => {
+      setMenuSlideIndex((current) => current >= landingMenuMaxIndex ? 0 : current + 1);
+    }, 2000);
+    return () => window.clearInterval(intervalId);
+  }, [isDesktopViewport, isMenuPaused, prefersReducedMotion, user, authView, landingMenuMaxIndex]);
 
   async function handleAddBreadsBundle() {
     setAddingDishId("D_GNAAN_01");
@@ -3441,11 +3504,7 @@ export default function App() {
   };
 
   if (!user && authView === null) {
-    const landingDishes = [
-      { dishId: "D_MISAL_01", restaurantId: "R023", name: "Special Misal Pav", price: 120, discountPercent: 0, diet: "veg", spiceLevel: "spicy", etaMinutes: 21, photo: "/imag/Special-misal.jpg" },
-      { dishId: "D_VPULAV_03", restaurantId: "R021", name: "Masala Veg Pulav", price: 175, discountPercent: 15, diet: "veg", spiceLevel: "spicy", etaMinutes: 21, photo: "/imag/masala-pulav.jpg" },
-      { dishId: "D_CBIRYANI_02", restaurantId: "R021", name: "Chicken Biryani Handi", price: 290, discountPercent: 0, diet: "nonveg", spiceLevel: "spicy", etaMinutes: 28, photo: "/imag/chicken-biryani-handi.jpg" }
-    ];
+    const landingDishes = LANDING_MENU_PREVIEW_ITEMS;
     return (
       <main className="landing-page">
         <nav className="landing-nav">
@@ -3498,7 +3557,37 @@ export default function App() {
           ].map(([number, title, text, tag]) => <article className="landing-step-card tg-reveal" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p><small>{tag}</small></article>)}
         </div></section>
 
-        <section className="landing-section landing-menu-section" id="menu-preview"><div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div><div className="landing-menu-grid">{landingDishes.map((dish, index) => <article className="landing-menu-card tg-reveal" key={dish.dishId}><div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">15% OFF</span>}</div><div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{index === 0 ? "Peshwai Misal Hub · Vashi" : index === 1 ? "Kolhapur Spice House · Vashi" : "Kolhapur Spice House · Nerul"}</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div><div className="landing-menu-tags"><span>{dish.diet === "veg" ? "Veg" : "Non-Veg"}</span><span>{dish.spiceLevel === "spicy" ? "Spicy" : "Mild"}</span><span>~{index === 0 ? 20 : index === 2 ? 27 : dish.etaMinutes} min</span></div><button className="landing-add-button" onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></article>)}</div></section>
+        <section className="landing-section landing-menu-section" id="menu-preview">
+          <div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div>
+          <div
+            className="landing-menu-carousel"
+            onMouseEnter={() => setIsMenuPaused(true)}
+            onMouseLeave={() => setIsMenuPaused(false)}
+            onFocusCapture={() => setIsMenuPaused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setIsMenuPaused(false);
+            }}
+          >
+            <div className="landing-menu-viewport" ref={menuCarouselViewportRef}>
+              <div
+                className={`landing-menu-track ${showAllMobileMenu ? "expanded" : ""}`}
+                style={{ transform: `translateX(-${menuSlideIndex * menuSlideDistance}px)` }}
+              >
+                {landingDishes.map((dish) => <article className="landing-menu-card tg-reveal" key={dish.dishId}>
+                  <div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">{dish.discountPercent}% OFF</span>}</div>
+                  <div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.restaurantName || "Navi Mumbai Kitchen"} · {dish.location}</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div>
+                  <div className="landing-menu-tags"><span>{dish.diet === "veg" ? "Veg" : dish.diet === "eggetarian" ? "Eggetarian" : "Non-Veg"}</span><span>{dish.spiceLevel === "spicy" ? "Spicy" : dish.spiceLevel === "medium" ? "Medium" : "Mild"}</span><span>~{dish.etaMinutes} min</span></div>
+                  <button className="landing-add-button" onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button>
+                </article>)}
+              </div>
+            </div>
+            {isDesktopViewport && <>
+              <button className="landing-carousel-arrow landing-carousel-prev" aria-label="Previous menu items" onClick={() => setMenuSlideIndex((current) => current <= 0 ? landingMenuMaxIndex : current - 1)}>←</button>
+              <button className="landing-carousel-arrow landing-carousel-next" aria-label="Next menu items" onClick={() => setMenuSlideIndex((current) => current >= landingMenuMaxIndex ? 0 : current + 1)}>→</button>
+            </>}
+          </div>
+          {!isDesktopViewport && <button className="landing-menu-toggle" onClick={() => setShowAllMobileMenu((current) => !current)}>{showAllMobileMenu ? "Show Less" : "See More Menu (Etc)"}</button>}
+        </section>
 
         <section className="landing-section landing-testimonials" id="testimonials"><div className="landing-section-heading"><span>LOCAL LOVE</span><h2>What Navi Mumbai Diners Say</h2><p>A little more confidence with every order.</p></div><div className="landing-review-grid">{[
           ["Pooja S.", "Vashi", "Strict veg filtering keeps fish and other Non-Veg dishes out of my results. When I search biryani, Veg Pulav is easy to spot.", "Ordered: Masala Veg Pulav"],
