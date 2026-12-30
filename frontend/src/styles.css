@@ -100,9 +100,7 @@ button:disabled {
   color: var(--text);
 }
 
-.brand-wordmark::before {
-  content: "🪔 ";
-}
+.brand-wordmark::before { content: none; }
 
 .auth-card .muted {
   margin: 4px 0 20px;
@@ -1500,6 +1498,184 @@ html { scroll-behavior: smooth; }
 }
 @media (max-width: 480px) {
   .landing-menu-track { grid-template-columns: 1fr; }
+}
+
+/* Persistent theme control and protected inline lamp */
+.tg-brand-lockup { display: inline-flex; align-items: center; white-space: nowrap; }
+.brand-wordmark::before { content: none; }
+.tg-lamp-icon {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 24px !important;
+  height: 18px !important;
+  min-width: 24px;
+  margin-left: 6px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.tg-theme-toggle {
+  display: inline-grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 6px;
+  border: 1px solid #dedbe5;
+  border-radius: 999px;
+  color: #4a4860;
+  background: #fff;
+  line-height: 1;
+}
+.tg-theme-toggle svg { display: block; width: 19px; height: 19px; }
+.tg-theme-toggle:hover { color: #e65125; border-color: #e65125; }
+.landing-nav-actions { flex-wrap: nowrap; }
+.topbar-right > .tg-theme-toggle { flex: 0 0 34px; width: 34px; height: 34px; padding: 6px !important; }
+.auth-top-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -7px 0 15px; }
+.auth-top-actions .auth-back-home { margin: 0; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #e65125;
+  --brand-hover: #f97316;
+  --brand-soft: #3b281f;
+  --brand-text: #fb923c;
+  --bg: #0f111a;
+  --surface: #1c2032;
+  --surface-subtle: #161926;
+  --border: rgba(255,255,255,.12);
+  --border-strong: rgba(255,255,255,.2);
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --muted: #aab4c4;
+  --user-bubble: #292d43;
+  --green-bg: #153126;
+  --green-border: #255b43;
+  --amber-bg: #372b18;
+  --amber-text: #fbbf24;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.22);
+  --shadow-md: 0 8px 24px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] body { background: #0f111a; color: #f8fafc; }
+html[data-theme="dark"] .auth-shell { background: radial-gradient(circle at top left,#211b23 0%,#0f111a 52%); }
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .panel-header,
+html[data-theme="dark"] .trace-card,
+html[data-theme="dark"] .dish-card,
+html[data-theme="dark"] .summary-box,
+html[data-theme="dark"] .landing-preview-card,
+html[data-theme="dark"] .landing-feature-card,
+html[data-theme="dark"] .landing-step-card,
+html[data-theme="dark"] .landing-menu-card,
+html[data-theme="dark"] .landing-review-card { color: #f8fafc; background: #1c2032; border-color: rgba(255,255,255,.12); }
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .landing-nav { color: #f8fafc; background: #161926; border-color: rgba(255,255,255,.12); }
+html[data-theme="dark"] .landing-page { color: #f8fafc; background: #0f111a; }
+html[data-theme="dark"] .landing-features,
+html[data-theme="dark"] .landing-steps-section,
+html[data-theme="dark"] .landing-menu-section,
+html[data-theme="dark"] .landing-testimonials { background: #161926; }
+html[data-theme="dark"] .landing-hero h1,
+html[data-theme="dark"] .landing-section-heading h2,
+html[data-theme="dark"] .landing-feature-card h3,
+html[data-theme="dark"] .landing-step-card h3,
+html[data-theme="dark"] .landing-menu-info h3,
+html[data-theme="dark"] .landing-review-card strong,
+html[data-theme="dark"] .panel-header strong,
+html[data-theme="dark"] .dish-card-title,
+html[data-theme="dark"] .dish-price { color: #f8fafc; }
+html[data-theme="dark"] .landing-nav-links button,
+html[data-theme="dark"] .landing-mini-dish strong,
+html[data-theme="dark"] .landing-assistant-head strong,
+html[data-theme="dark"] .landing-assistant-head small,
+html[data-theme="dark"] .landing-preview-label { color: #cbd5e1; }
+html[data-theme="dark"] .landing-hero-copy > p,
+html[data-theme="dark"] .landing-section-heading p,
+html[data-theme="dark"] .landing-feature-card p,
+html[data-theme="dark"] .landing-feature-card li,
+html[data-theme="dark"] .landing-step-card p,
+html[data-theme="dark"] .landing-review-card p,
+html[data-theme="dark"] .landing-menu-info p,
+html[data-theme="dark"] .landing-menu-restaurant,
+html[data-theme="dark"] .landing-menu-tags span,
+html[data-theme="dark"] .topbar-sub,
+html[data-theme="dark"] .trace-card,
+html[data-theme="dark"] .trace-card summary,
+html[data-theme="dark"] .dish-meta,
+html[data-theme="dark"] .summary-box,
+html[data-theme="dark"] .muted { color: #cbd5e1; }
+html[data-theme="dark"] .landing-badge,
+html[data-theme="dark"] .landing-location,
+html[data-theme="dark"] .landing-menu-tags span,
+html[data-theme="dark"] .landing-review-order,
+html[data-theme="dark"] .landing-prompt,
+html[data-theme="dark"] .landing-reply,
+html[data-theme="dark"] .landing-ask-bar,
+html[data-theme="dark"] .landing-mini-dish,
+html[data-theme="dark"] .landing-outline-button,
+html[data-theme="dark"] .landing-login,
+html[data-theme="dark"] .landing-menu-toggle,
+html[data-theme="dark"] .tg-theme-toggle,
+html[data-theme="dark"] .form-grid input,
+html[data-theme="dark"] .form-grid select,
+html[data-theme="dark"] .chat-input-bar input,
+html[data-theme="dark"] .location-pill-form,
+html[data-theme="dark"] .location-pill-form input,
+html[data-theme="dark"] .secondary-btn,
+html[data-theme="dark"] .qty-stepper { color: #f8fafc; background: #161926; border-color: rgba(255,255,255,.16); }
+html[data-theme="dark"] .landing-assistant-head,
+html[data-theme="dark"] .landing-menu-info,
+html[data-theme="dark"] .cart-item { border-color: rgba(255,255,255,.12); }
+html[data-theme="dark"] .msg.user { color: #f8fafc; }
+html[data-theme="dark"] .msg.assistant { color: #f8fafc; }
+html[data-theme="dark"] .msg.assistant a { color: #fd9a5b; }
+html[data-theme="dark"] .landing-mcp-pill { color: #d6caff; background: #302b4a; }
+html[data-theme="dark"] .landing-feature-icon { color: #fb923c; background: #3b281f; }
+html[data-theme="dark"] .landing-step-card > span { color: #fb923c; background: #3b281f; }
+html[data-theme="dark"] .landing-step-card > small { color: #ddd6fe; background: #302b4a; }
+html[data-theme="dark"] .landing-menu-photo { background: #24283a; }
+html[data-theme="dark"] .landing-discount { color: #fff; background: #15803d; }
+html[data-theme="dark"] .landing-footer { color: #e2e8f0; background: #1e1b4b; }
+html[data-theme="dark"] .landing-footer .landing-brand { color: #fff; }
+html[data-theme="dark"] .landing-assistant-foot { color: #86efac; }
+html[data-theme="dark"] .landing-assistant-foot span { color: #c4b5fd; }
+html[data-theme="dark"] .landing-price { color: #fb923c; }
+html[data-theme="dark"] .landing-price del { color: #aab4c4; }
+html[data-theme="dark"] .landing-add-button,
+html[data-theme="dark"] .landing-mini-dish > button { color: #fff; background: #e65125; border-color: #e65125; }
+html[data-theme="dark"] .landing-button,
+html[data-theme="dark"] .landing-nav-actions .landing-button { color: #fff; background: #e65125; }
+html[data-theme="dark"] .landing-hero-copy .landing-badge { color: #fdba9b; background: #38251f; border-color: #5a3529; }
+html[data-theme="dark"] .landing-preview-wrap::before { background: radial-gradient(ellipse at center,#34251f 0%,#211b23 58%,transparent 70%); }
+html[data-theme="dark"] .landing-float-note { color: #f8fafc; background: #1c2032; border-color: rgba(255,255,255,.12); }
+html[data-theme="dark"] .landing-carousel-arrow { color: #fb923c; background: #1c2032; border-color: rgba(255,255,255,.16); }
+html[data-theme="dark"] .auth-back-home { color: #fb923c; }
+html[data-theme="dark"] .live-order-expanded-body { color: #cbd5e1; background: #1c2032; }
+html[data-theme="dark"] .live-order-expanded-body > div:not(.live-route-map) { background: #161926 !important; border-color: rgba(255,255,255,.12) !important; }
+html[data-theme="dark"] .live-route-map { background: #161926 !important; border-color: rgba(255,255,255,.12) !important; }
+html[data-theme="dark"] .live-route-map > svg > rect { fill: #24283a !important; }
+html[data-theme="dark"] .live-route-map > svg > rect:first-of-type { fill: #161926 !important; }
+html[data-theme="dark"] .live-route-map > svg > path[stroke="#ffffff"] { stroke: #34394a !important; }
+html[data-theme="dark"] .live-route-map > svg > text { fill: #cbd5e1 !important; }
+html[data-theme="dark"] .delivery-otp-input { color: #f8fafc !important; background: #161926 !important; border-color: rgba(255,255,255,.2) !important; }
+html[data-theme="dark"] .order-not-received-row { border-color: rgba(255,255,255,.18) !important; }
+html[data-theme="dark"] .form-grid input::placeholder,
+html[data-theme="dark"] .chat-input-bar input::placeholder,
+html[data-theme="dark"] .landing-ask-bar { color: #94a3b8; }
+
+@media (max-width: 768px) {
+  .tg-theme-toggle,
+  .topbar-right > .tg-theme-toggle { flex-basis: 30px; width: 30px; height: 30px; padding: 5px !important; }
+  .tg-theme-toggle svg { width: 18px; height: 18px; }
+  .landing-nav-actions { gap: 6px; }
+  .landing-nav-actions .tg-theme-toggle { margin-right: 0; }
+}
+@media (max-width: 350px) {
+  .landing-nav { column-gap: 4px; padding-right: 8px; padding-left: 8px; }
+  .landing-nav-left .landing-brand { font-size: 19px; }
+  .landing-nav-actions { gap: 4px; }
+  .landing-login, .landing-nav-actions .landing-button { padding-right: 7px; padding-left: 7px; }
 }
 @media (max-width: 350px) {
   .landing-nav { padding-right: 10px; padding-left: 10px; }

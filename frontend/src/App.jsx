@@ -2478,9 +2478,45 @@ async function detectRealLocation() {
   }
 }
 
+function GenieLampIcon() {
+  return (
+    <svg className="tg-lamp-icon" width="24" height="18" viewBox="0 0 32 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M5 13.5C3 13.5 2 12 2.4 10.4C2.8 8.9 4.4 8.2 6.1 9L7.4 9.7C8.6 8.3 10.9 7.5 13.8 7.5H16.4C19.8 7.5 22.8 5.9 26.8 4.4C27.5 4.1 28.1 4.8 27.6 5.4C25.5 8 24.4 10.3 23.8 12.1C22.9 14.8 20.1 16.5 16.2 16.5H12.2C9.2 16.5 7 15.2 6.4 13.4L5 13.5Z" fill="#e65125" />
+      <path d="M12.2 16.5H16.6L17.8 19.2H11L12.2 16.5Z" fill="#d63d1f" />
+      <rect x="9.5" y="19" width="9.8" height="1.8" rx="0.9" fill="#d63d1f" />
+      <path d="M27.8 3.6C29.1 2.7 29.2 1.4 28.1 0.8" stroke="#f97316" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ThemeToggle({ theme, onClick }) {
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      className="tg-theme-toggle"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={onClick}
+    >
+      {dark ? (
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+          <circle cx="12" cy="12" r="3.6" fill="currentColor" />
+          <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+          <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z" fill="currentColor" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem("twiggy_token") || "");
   const [user, setUser] = useState(null);
+  const [theme, setTheme] = useState(() => localStorage.getItem("tg_theme") === "dark" ? "dark" : "light");
   const [authMode, setAuthMode] = useState("signup");
   const [authView, setAuthView] = useState(null);
   const [pendingCartDish, setPendingCartDish] = useState(null);
@@ -2495,6 +2531,13 @@ export default function App() {
   const [menuSlideDistance, setMenuSlideDistance] = useState(0);
   const [isMenuPaused, setIsMenuPaused] = useState(false);
   const [showAllMobileMenu, setShowAllMobileMenu] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("tg_theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
   const [authError, setAuthError] = useState("");
   const [authForm, setAuthForm] = useState({
     name: "",
@@ -3508,11 +3551,12 @@ export default function App() {
     return (
       <main className="landing-page">
         <nav className="landing-nav">
-          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home">twiggy genie<svg className="landing-lamp-icon" viewBox="0 0 28 18" aria-hidden="true"><path fill="#e65125" d="M3 12.1c1.9-.2 3.1-1.2 4-3.2l2.1-4.2c.4-.8 1.1-1.2 2-1.2h4.8c.9 0 1.5.4 1.9 1.2l2.1 4.2c.8 1.7 1.9 2.7 4.1 3.2l2.1.5v1.8H2v-1.8l1-.5Zm7.8-8.6 1.1-2h4.2l1.1 2h-6.4ZM7.3 15.8h12.9v1.5H7.3z" /></svg></button><span className="landing-location">⌖ Navi Mumbai, MH</span></div>
+          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home"><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></button><span className="landing-location">⌖ Navi Mumbai, MH</span></div>
           <div className="landing-nav-links">
             <button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button>
           </div>
           <div className="landing-nav-actions">
+            <ThemeToggle theme={theme} onClick={toggleTheme} />
             <button className="landing-login" onClick={() => openAuth("login")}>Log In</button>
             <button className="landing-button" onClick={() => openAuth("signup")}>Sign Up</button>
           </div>
@@ -3594,7 +3638,7 @@ export default function App() {
           ["Rehan M.", "Belapur", "I speak into the mic and get my craving into chat quickly. I can combine food from two outlets and apply GENIE50 in one Live Cart.", "Ordered: Chicken Biryani Handi"],
           ["Sneha K.", "Nerul", "The live order steps keep me up to date while the rider is on the way. I confirmed with the 4-digit OTP and could request rider contact at OUT_FOR_DELIVERY.", "Ordered: Special Misal Pav"]
         ].map(([name, area, quote, orderTag]) => <article className="landing-review-card tg-reveal" key={name}><div className="landing-stars">★★★★★</div><p>{quote}</p><span className="landing-review-order">{orderTag}</span><strong>{name}</strong><small>{area}, Navi Mumbai</small></article>)}</div></section>
-        <footer className="landing-footer"><button className="landing-brand" onClick={() => scrollLandingTo("home")}>twiggy genie</button><p>Your friendly AI food assistant, made for your table.</p><div><button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button></div><div className="landing-footer-auth"><button onClick={() => openAuth("login")}>Log In</button><button onClick={() => openAuth("signup")}>Sign Up</button></div><small>© 2025 Twiggy Genie · Made with care in Navi Mumbai</small></footer>
+        <footer className="landing-footer"><button className="landing-brand" onClick={() => scrollLandingTo("home")}><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></button><p>Your friendly AI food assistant, made for your table.</p><div><button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button></div><div className="landing-footer-auth"><button onClick={() => openAuth("login")}>Log In</button><button onClick={() => openAuth("signup")}>Sign Up</button></div><small>© 2025 Twiggy Genie · Made with care in Navi Mumbai</small></footer>
       </main>
     );
   }
@@ -3603,12 +3647,12 @@ export default function App() {
     return (
       <div className="auth-shell">
         <div className="auth-card">
-          <button type="button" className="auth-back-home" onClick={() => setAuthView(null)}>← Back to Home</button>
+          <div className="auth-top-actions"><button type="button" className="auth-back-home" onClick={() => setAuthView(null)}>← Back to Home</button><ThemeToggle theme={theme} onClick={toggleTheme} /></div>
           <h1
             className="brand-title brand-wordmark"
             style={{ color: "#d92d20", fontWeight: 800 }}
           >
-            twiggy genie
+            <span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span>
           </h1>
           <p className="muted">AI Food Assistant · MCP Active</p>
 
@@ -3738,7 +3782,7 @@ export default function App() {
               className="brand-wordmark topbar-brand"
               style={{ color: "#d92d20", fontWeight: 800 }}
             >
-              twiggy genie
+              <span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span>
             </strong>
             <div className="topbar-sub">
               <span>AI Food Assistant</span>
@@ -3766,6 +3810,7 @@ export default function App() {
         </div>
 
         <div className="topbar-right">
+          <ThemeToggle theme={theme} onClick={toggleTheme} />
           <span className="pill green">✓ {user.diet === "veg" ? "Veg Only" : user.diet}</span>
           <span className="pill amber hide-mobile">
             {noPeanuts
