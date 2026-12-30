@@ -2570,6 +2570,8 @@ export default function App() {
   const [couponMsg, setCouponMsg] = useState("");
 
   const [orderHistory, setOrderHistory] = useState([]);
+  const [confirmDeleteHistory, setConfirmDeleteHistory] = useState(false);
+  const [historyNotice, setHistoryNotice] = useState("");
 
   const [messages, setMessages] = useState([
     {
@@ -2644,6 +2646,22 @@ export default function App() {
       setOrderHistory(Array.isArray(res.orders) ? res.orders : []);
     } catch {
       setOrderHistory([]);
+    }
+  }
+
+  async function handleDeleteOrderHistory() {
+    try {
+      await apiFetch("/api/orders/history", { method: "DELETE" });
+      setOrderHistory((current) => current.filter(
+        (order) => !["DELIVERED", "CANCELLED"].includes(String(order.status || "").toUpperCase())
+      ));
+      setConfirmDeleteHistory(false);
+      setHistoryNotice("Previous order history cleared.");
+      window.setTimeout(() => setHistoryNotice(""), 3500);
+    } catch (error) {
+      setConfirmDeleteHistory(false);
+      setHistoryNotice(error.message || "Could not clear previous order history.");
+      window.setTimeout(() => setHistoryNotice(""), 4500);
     }
   }
 
@@ -4362,11 +4380,14 @@ export default function App() {
 
           <div className="cart-body">
             {cartPanelTab === "previous" ? (
-              orderHistory.length === 0 ? (
-                <p className="muted">No previous orders yet.</p>
-              ) : (
-                <div style={{ display: "grid", gap: 8 }}>
-                  {orderHistory.map((ord) => {
+              <>
+                {historyNotice && <div className="history-notice" role="status">{historyNotice}</div>}
+                {orderHistory.length === 0 ? (
+                  <p className="muted">No previous orders yet.</p>
+                ) : (
+                  <>
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {orderHistory.map((ord) => {
                     const orderedItemsText =
                       Array.isArray(ord.items) && ord.items.length > 0
                         ? ord.items.map((it) => `${it.name} × ${it.quantity || 1}`).join(", ")
@@ -4416,9 +4437,24 @@ export default function App() {
                         </button>
                       </div>
                     );
-                  })}
-                </div>
-              )
+                      })}
+                    </div>
+                    {orderHistory.length > 0 && (
+                      <div className="history-delete-area">
+                        {confirmDeleteHistory ? (
+                          <div className="history-confirm-row" role="group" aria-label="Confirm deleting order history">
+                            <span>Clear all previous orders?</span>
+                            <button type="button" className="history-confirm-delete" onClick={handleDeleteOrderHistory}>Yes, Delete</button>
+                            <button type="button" className="history-confirm-cancel" onClick={() => setConfirmDeleteHistory(false)}>Cancel</button>
+                          </div>
+                        ) : (
+                          <button type="button" className="history-delete-button" onClick={() => setConfirmDeleteHistory(true)}>Delete History</button>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </>
             ) : (
               <>
                 {cartNotice && (

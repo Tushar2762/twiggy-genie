@@ -261,6 +261,14 @@ app.get("/api/orders", requireAuth, async (req, res) => {
   });
 });
 
+app.delete("/api/orders/history", requireAuth, async (req, res) => {
+  const result = await Order.deleteMany({
+    userId: req.user._id,
+    status: { $in: ["DELIVERED", "CANCELLED"] }
+  });
+  res.json({ ok: true, deletedCount: result.deletedCount || 0 });
+});
+
 app.get("/api/orders/:id", requireAuth, async (req, res) => {
   const result = await trackOrder(req.user, { orderId: req.params.id });
   if (result.ok) {

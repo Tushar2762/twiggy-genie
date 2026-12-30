@@ -1671,6 +1671,36 @@ html[data-theme="dark"] .landing-ask-bar { color: #94a3b8; }
   .landing-nav-actions { gap: 6px; }
   .landing-nav-actions .tg-theme-toggle { margin-right: 0; }
 }
+.history-delete-area { display: flex; justify-content: flex-end; margin-top: 4px; }
+.history-delete-button,
+.history-confirm-delete,
+.history-confirm-cancel {
+  padding: 7px 11px;
+  border: 1px solid #e3d3d0;
+  border-radius: 8px;
+  color: #b42318;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 750;
+}
+.history-delete-button:hover { background: #fff5f3; border-color: #e7aaa4; }
+.history-confirm-row { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; width: 100%; padding: 10px; border: 1px solid #f0d5d1; border-radius: 10px; color: #344054; background: #fff8f7; font-size: 12px; }
+.history-confirm-row > span { margin-right: auto; }
+.history-confirm-delete { color: #fff; background: #c9372c; border-color: #c9372c; }
+.history-confirm-delete:hover { background: #aa2e25; }
+.history-confirm-cancel { color: #475467; border-color: #d0d5dd; }
+.history-notice { padding: 9px 11px; border: 1px solid #b7e4c7; border-radius: 9px; color: #157347; background: #e9f9ef; font-size: 12px; font-weight: 650; }
+html[data-theme="dark"] .history-confirm-row { color: #f8fafc; background: #1c2032; border-color: rgba(255,255,255,.14); }
+html[data-theme="dark"] .history-delete-button,
+html[data-theme="dark"] .history-confirm-cancel { color: #f8fafc; background: #161926; border-color: rgba(255,255,255,.18); }
+html[data-theme="dark"] .history-delete-button:hover,
+html[data-theme="dark"] .history-confirm-cancel:hover { background: #262b3e; }
+html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; border-color: #255b43; }
+@media (max-width: 480px) {
+  .history-confirm-row { justify-content: stretch; }
+  .history-confirm-row > span { flex-basis: 100%; }
+  .history-confirm-delete, .history-confirm-cancel { flex: 1; }
+}
 @media (max-width: 350px) {
   .landing-nav { column-gap: 4px; padding-right: 8px; padding-left: 8px; }
   .landing-nav-left .landing-brand { font-size: 19px; }
