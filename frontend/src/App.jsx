@@ -3449,7 +3449,7 @@ export default function App() {
     return (
       <main className="landing-page">
         <nav className="landing-nav">
-          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home">twiggy genie</button><span className="landing-location">⌖ Navi Mumbai, MH</span></div>
+          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home">twiggy genie<svg className="landing-lamp-icon" viewBox="0 0 28 18" aria-hidden="true"><path fill="#e65125" d="M3 12.1c1.9-.2 3.1-1.2 4-3.2l2.1-4.2c.4-.8 1.1-1.2 2-1.2h4.8c.9 0 1.5.4 1.9 1.2l2.1 4.2c.8 1.7 1.9 2.7 4.1 3.2l2.1.5v1.8H2v-1.8l1-.5Zm7.8-8.6 1.1-2h4.2l1.1 2h-6.4ZM7.3 15.8h12.9v1.5H7.3z" /></svg></button><span className="landing-location">⌖ Navi Mumbai, MH</span></div>
           <div className="landing-nav-links">
             <button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button>
           </div>
