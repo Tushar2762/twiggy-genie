@@ -2905,6 +2905,29 @@ export default function App() {
     handleQuickAddDish(dish);
   }, [token, user, pendingCartDish]);
 
+  useEffect(() => {
+    const revealItems = document.querySelectorAll(
+      ".landing-page .tg-reveal:not(.is-visible)"
+    );
+    if (!revealItems.length) return undefined;
+
+    if (typeof IntersectionObserver === "undefined") {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+
+    revealItems.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [authView]);
+
   async function handleAddBreadsBundle() {
     setAddingDishId("D_GNAAN_01");
     setCartNotice("");
@@ -3446,7 +3469,7 @@ export default function App() {
           </div>
           <div className="landing-preview-wrap">
             <div className="landing-preview-card">
-              <div className="landing-assistant-head"><span className="landing-genie-icon">✦</span><div><strong>Genie Assistant</strong><small><i /> Active</small></div><span className="landing-mcp-pill">MCP Tool: Search &amp; Filter</span></div>
+              <div className="landing-assistant-head"><div className="landing-assistant-identity"><span className="landing-genie-icon">✦</span><div><strong>Genie Assistant</strong><small><i /> Active</small></div></div><span className="landing-mcp-pill">MCP Tool: Search &amp; Filter</span></div>
               <div className="landing-prompt">Find something spicy and vegetarian under ₹200 🌶️</div>
               <div className="landing-reply">On it! Here are a couple of tasty picks that fit. 🌿</div>
               <div className="landing-preview-label">A couple of picks for you</div>
@@ -3458,16 +3481,16 @@ export default function App() {
         </section>
 
         <section className="landing-section landing-features" id="features"><div className="landing-section-heading"><span>MADE FOR THE WAY YOU EAT</span><h2>Powered by AI, Governed by Your Rules</h2><p>Helpful recommendations with your preferences built in at every step.</p></div><div className="landing-feature-grid">
-          {[ ["◉", "Diet & Allergy Guardrails", "Your food preferences and allergy notes stay in view with every recommendation."], ["♩", "Voice Mic Search", "Just speak your craving and let Genie find a great match."], ["▣", "Multi-Hotel Live Cart", "Bring dishes from multiple local restaurants together in one order."], ["⌁", "Live SVG Order Tracking", "Follow your order from kitchen prep to your doorstep in real time."] ].map(([icon, title, text]) => <article className="landing-feature-card" key={title}><span className="landing-feature-icon">{icon}</span><h3>{title}</h3><p>{text}</p></article>)}
+          {[ ["◉", "Diet & Allergy Guardrails", "Your food preferences and allergy notes stay in view with every recommendation."], ["♩", "Voice Mic Search", "Just speak your craving and let Genie find a great match."], ["▣", "Multi-Hotel Live Cart", "Bring dishes from multiple local restaurants together in one order."], ["⌁", "Live SVG Order Tracking", "Follow your order from kitchen prep to your doorstep in real time."] ].map(([icon, title, text]) => <article className="landing-feature-card tg-reveal" key={title}><span className="landing-feature-icon">{icon}</span><h3>{title}</h3><p>{text}</p></article>)}
         </div></section>
 
         <section className="landing-section landing-steps-section" id="how-it-works"><div className="landing-section-heading"><span>GOOD FOOD, A FEW TAPS AWAY</span><h2>How It Works in 4 Simple Steps</h2><p>From “what should I eat?” to “it’s here!”</p></div><div className="landing-steps-grid">
-          {[ ["01", "Chat or Speak", "Tell Genie what sounds good, by typing or using your voice."], ["02", "Guardrail Check", "Your diet and allergy preferences help guide each pick."], ["03", "Multi-Hotel Cart", "Add favorites from nearby restaurants in one place."], ["04", "Live OTP Tracking", "Track delivery progress and confirm arrival with your OTP."] ].map(([number, title, text]) => <article className="landing-step-card" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
+          {[ ["01", "Chat or Speak", "Tell Genie what sounds good, by typing or using your voice."], ["02", "Guardrail Check", "Your diet and allergy preferences help guide each pick."], ["03", "Multi-Hotel Cart", "Add favorites from nearby restaurants in one place."], ["04", "Live OTP Tracking", "Track delivery progress and confirm arrival with your OTP."] ].map(([number, title, text]) => <article className="landing-step-card tg-reveal" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
         </div></section>
 
-        <section className="landing-section landing-menu-section" id="menu-preview"><div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div><div className="landing-menu-grid">{landingDishes.map((dish) => <article className="landing-menu-card" key={dish.dishId}><div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">15% OFF</span>}</div><div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.diet === "veg" ? "🌿 Vegetarian" : "🍗 Non-vegetarian"} · {dish.etaMinutes} min</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div><button className="landing-add-button" onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></article>)}</div></section>
+        <section className="landing-section landing-menu-section" id="menu-preview"><div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div><div className="landing-menu-grid">{landingDishes.map((dish) => <article className="landing-menu-card tg-reveal" key={dish.dishId}><div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">15% OFF</span>}</div><div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.diet === "veg" ? "🌿 Vegetarian" : "🍗 Non-vegetarian"} · {dish.etaMinutes} min</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div><button className="landing-add-button" onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></article>)}</div></section>
 
-        <section className="landing-section landing-testimonials" id="testimonials"><div className="landing-section-heading"><span>LOCAL LOVE</span><h2>What Navi Mumbai Diners Say</h2><p>A little more confidence with every order.</p></div><div className="landing-review-grid">{[["Pooja S.", "Vashi", "“I love that my food preferences are remembered. Ordering feels easy again.”"], ["Rehan M.", "Belapur", "“The multi-restaurant cart makes group dinners so much simpler.”"], ["Sneha K.", "Nerul", "“I can just say what I’m craving and get thoughtful options back.”"]].map(([name, area, quote]) => <article className="landing-review-card" key={name}><div className="landing-stars">★★★★★</div><p>{quote}</p><strong>{name}</strong><small>{area}, Navi Mumbai</small></article>)}</div></section>
+        <section className="landing-section landing-testimonials" id="testimonials"><div className="landing-section-heading"><span>LOCAL LOVE</span><h2>What Navi Mumbai Diners Say</h2><p>A little more confidence with every order.</p></div><div className="landing-review-grid">{[["Pooja S.", "Vashi", "“I love that my food preferences are remembered. Ordering feels easy again.”"], ["Rehan M.", "Belapur", "“The multi-restaurant cart makes group dinners so much simpler.”"], ["Sneha K.", "Nerul", "“I can just say what I’m craving and get thoughtful options back.”"]].map(([name, area, quote]) => <article className="landing-review-card tg-reveal" key={name}><div className="landing-stars">★★★★★</div><p>{quote}</p><strong>{name}</strong><small>{area}, Navi Mumbai</small></article>)}</div></section>
         <footer className="landing-footer"><button className="landing-brand" onClick={() => scrollLandingTo("home")}>twiggy genie</button><p>Your friendly AI food assistant, made for your table.</p><div><button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button></div><div className="landing-footer-auth"><button onClick={() => openAuth("login")}>Log In</button><button onClick={() => openAuth("signup")}>Sign Up</button></div><small>© 2025 Twiggy Genie · Made with care in Navi Mumbai</small></footer>
       </main>
     );
