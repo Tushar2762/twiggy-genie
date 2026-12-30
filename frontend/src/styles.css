@@ -1420,6 +1420,65 @@ html { scroll-behavior: smooth; }
   .landing-mcp-pill { max-width: 100%; margin-left: 0; white-space: normal; overflow-wrap: anywhere; }
   #features, #how-it-works, #menu-preview, #testimonials { scroll-margin-top: 104px; }
 }
+
+/* Compact, detail-rich landing sections */
+#features, #how-it-works, #menu-preview, #testimonials {
+  padding: 36px 24px;
+  margin: 0;
+}
+#features + #how-it-works,
+#how-it-works + #menu-preview,
+#menu-preview + #testimonials { margin: 0; }
+#features .landing-section-heading,
+#how-it-works .landing-section-heading,
+#menu-preview .landing-section-heading,
+#testimonials .landing-section-heading { max-width: 780px; margin: 0 auto 20px; }
+#features .landing-section-heading h2,
+#how-it-works .landing-section-heading h2,
+#menu-preview .landing-section-heading h2,
+#testimonials .landing-section-heading h2 { max-width: 780px; margin-inline: auto; }
+.landing-feature-card { min-height: 235px; }
+.landing-feature-card > p { min-height: 36px; }
+.landing-feature-card ul { display: grid; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+.landing-feature-card li { position: relative; padding-left: 12px; color: #696778; font-size: 10px; line-height: 1.45; }
+.landing-feature-card li::before { position: absolute; top: 0; left: 0; color: #e65125; content: "•"; font-weight: 900; }
+.landing-step-card { display: flex; flex-direction: column; align-items: flex-start; min-height: 235px; }
+.landing-step-card p { flex: 1; }
+.landing-step-card > small { display: inline-flex; margin-top: 14px; padding: 5px 7px; border-radius: 6px; color: #62549c; background: #f2efff; font-size: 9px; font-weight: 750; }
+.landing-menu-info p { max-width: 190px; color: #777587; font-size: 10px; line-height: 1.4; }
+.landing-menu-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; }
+.landing-menu-tags span { padding: 4px 7px; border: 1px solid #ece9ef; border-radius: 999px; color: #5d5a70; background: #faf9fc; font-size: 9px; font-weight: 700; }
+.landing-menu-restaurant { min-height: 26px; padding: 8px 16px 0; color: #777587; font-size: 10px; }
+.landing-add-button { margin-top: 10px; }
+.landing-review-card { display: flex; flex-direction: column; align-items: flex-start; min-height: 235px; }
+.landing-review-card p { flex: 1; min-height: 0; }
+.landing-review-order { display: inline-flex; margin: 0 0 14px; padding: 5px 8px; border-radius: 999px; color: #b84427; background: #fff1e9; font-size: 9px; font-weight: 750; }
+
+@media (max-width: 768px) {
+  #features, #how-it-works, #menu-preview, #testimonials { padding: 26px 14px; margin: 0; }
+  #features .landing-section-heading,
+  #how-it-works .landing-section-heading,
+  #menu-preview .landing-section-heading,
+  #testimonials .landing-section-heading { margin-bottom: 14px; }
+  .landing-feature-grid, .landing-steps-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+  .landing-feature-card { min-height: 225px; padding: 17px 14px; }
+  .landing-step-card { min-height: 230px; padding: 17px 14px; }
+  .landing-menu-grid { gap: 13px; }
+  .landing-menu-photo { height: 175px; }
+  .landing-menu-info { padding: 12px 13px 9px; }
+  .landing-menu-tags { padding: 0 13px; }
+  .landing-menu-restaurant { padding-left: 13px; }
+  .landing-add-button { width: calc(100% - 26px); margin-right: 13px; margin-left: 13px; }
+  .landing-review-grid { gap: 11px; }
+  .landing-review-card { min-height: 205px; padding: 18px; }
+}
+@media (max-width: 480px) {
+  .landing-feature-grid, .landing-steps-grid { grid-template-columns: 1fr; }
+  .landing-feature-card, .landing-step-card { min-height: 0; }
+  .landing-feature-card > p { min-height: 0; }
+  .landing-step-card p { flex: initial; }
+  .landing-step-card > small { margin-top: 10px; }
+}
 @media (max-width: 350px) {
   .landing-nav { padding-right: 10px; padding-left: 10px; }
   .landing-nav-left .landing-brand { font-size: 22px; }
