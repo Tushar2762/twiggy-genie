@@ -2471,8 +2471,8 @@ export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem("twiggy_token") || "");
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("signup");
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [pendingLandingDish, setPendingLandingDish] = useState(null);
+  const [authView, setAuthView] = useState(null);
+  const [pendingCartDish, setPendingCartDish] = useState(null);
   const [authError, setAuthError] = useState("");
   const [authForm, setAuthForm] = useState({
     name: "",
@@ -2899,11 +2899,11 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!token || !user || !pendingLandingDish) return;
-    const dish = pendingLandingDish;
-    setPendingLandingDish(null);
+    if (!token || !user || !pendingCartDish) return;
+    const dish = pendingCartDish;
+    setPendingCartDish(null);
     handleQuickAddDish(dish);
-  }, [token, user, pendingLandingDish]);
+  }, [token, user, pendingCartDish]);
 
   async function handleAddBreadsBundle() {
     setAddingDishId("D_GNAAN_01");
@@ -3395,7 +3395,7 @@ export default function App() {
     setToken("");
     setUser(null);
     setLiveOrder(null);
-    setShowAuthModal(false);
+    setAuthView(null);
   }
 
   const cartItemCount = (cart.items || []).reduce((sum, item) => sum + item.quantity, 0);
@@ -3409,11 +3409,15 @@ export default function App() {
   const openAuth = (mode) => {
     setAuthMode(mode);
     setAuthError("");
-    setAuthForm((current) => ({ ...current, name: "", phone: "" }));
-    setShowAuthModal(true);
+    if (mode === "signup") setAuthForm((current) => ({ ...current, name: "", phone: "" }));
+    setAuthView(mode);
   };
 
-  if (!user && !showAuthModal) {
+  const scrollLandingTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  if (!user && authView === null) {
     const landingDishes = [
       { dishId: "D_MISAL_01", restaurantId: "R023", name: "Special Misal Pav", price: 120, discountPercent: 0, diet: "veg", spiceLevel: "spicy", etaMinutes: 21, photo: "/imag/Special-misal.jpg" },
       { dishId: "D_VPULAV_03", restaurantId: "R021", name: "Masala Veg Pulav", price: 175, discountPercent: 15, diet: "veg", spiceLevel: "spicy", etaMinutes: 21, photo: "/imag/masala-pulav.jpg" },
@@ -3422,10 +3426,9 @@ export default function App() {
     return (
       <main className="landing-page">
         <nav className="landing-nav">
-          <a className="landing-brand" href="#home" aria-label="Twiggy Genie home">twiggy genie</a>
-          <span className="landing-location">⌖ Navi Mumbai</span>
+          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home">twiggy genie</button><span className="landing-location">⌖ Navi Mumbai, MH</span></div>
           <div className="landing-nav-links">
-            <a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="#menu-preview">Menu Preview</a><a href="#testimonials">Testimonials</a>
+            <button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button>
           </div>
           <div className="landing-nav-actions">
             <button className="landing-login" onClick={() => openAuth("login")}>Log In</button>
@@ -3438,16 +3441,18 @@ export default function App() {
             <span className="landing-badge">✨ Meet Your AI Food Genie</span>
             <h1>Order Smarter with AI &amp; <em>Diet Guardrails</em></h1>
             <p>Your personal food assistant finds the right dishes, respects your dietary needs, and brings every craving together in one easy cart.</p>
-            <div className="landing-hero-actions"><button className="landing-button landing-button-large" onClick={() => openAuth("signup")}>Start Ordering <span>→</span></button><a className="landing-outline-button" href="#menu-preview">Explore Menu</a></div>
-            <div className="landing-proof">✦ Thoughtful recommendations&nbsp;&nbsp; · &nbsp;&nbsp;Built around your rules</div>
+            <div className="landing-hero-actions"><button className="landing-button landing-button-large" onClick={() => openAuth("signup")}>Start Ordering <span>→</span></button><button className="landing-outline-button" onClick={() => scrollLandingTo("menu-preview")}>Explore Menu</button></div>
+            <div className="landing-proof">★★★★★ &nbsp; 4.9/5 Rating · 20,000+ Navi Mumbai foodies</div>
           </div>
           <div className="landing-preview-wrap">
             <div className="landing-preview-card">
-              <div className="landing-assistant-head"><span className="landing-genie-icon">✦</span><div><strong>Genie Assistant</strong><small><i /> Active</small></div><span className="landing-mcp-pill">MCP tools</span></div>
+              <div className="landing-assistant-head"><span className="landing-genie-icon">✦</span><div><strong>Genie Assistant</strong><small><i /> Active</small></div><span className="landing-mcp-pill">MCP Tool: Search &amp; Filter</span></div>
               <div className="landing-prompt">Find something spicy and vegetarian under ₹200 🌶️</div>
+              <div className="landing-reply">On it! Here are a couple of tasty picks that fit. 🌿</div>
               <div className="landing-preview-label">A couple of picks for you</div>
-              <div className="landing-mini-dishes">{landingDishes.slice(0, 2).map((dish) => <div className="landing-mini-dish" key={dish.dishId}><img src={dish.photo} alt={dish.name} /><div><strong>{dish.name}</strong><small>Veg · Ready in {dish.etaMinutes} min</small></div><b>₹{getDiscountedPrice(dish.price, dish.discountPercent)}</b></div>)}</div>
-              <div className="landing-assistant-foot">✓ Diet preferences checked <span>View your picks →</span></div>
+              <div className="landing-mini-dishes">{landingDishes.slice(0, 2).map((dish, index) => <div className="landing-mini-dish" key={dish.dishId}><img src={dish.photo} alt={dish.name} /><div><strong>{index === 1 ? "Veg Pulav" : dish.name}</strong><small>Veg · Ready in {dish.etaMinutes} min</small></div>{dish.discountPercent > 0 && <span className="landing-mini-off">15% OFF</span>}<button onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></div>)}</div>
+              <div className="landing-assistant-foot">✓ Diet preferences checked <span>Multi-hotel menu</span></div>
+              <button className="landing-ask-bar" onClick={() => openAuth("login")}><span>Ask Genie... or press mic</span><b>⌕</b><b>🎙</b></button>
             </div><div className="landing-float-note">🥗 Your preferences, respected</div>
           </div>
         </section>
@@ -3460,10 +3465,10 @@ export default function App() {
           {[ ["01", "Chat or Speak", "Tell Genie what sounds good, by typing or using your voice."], ["02", "Guardrail Check", "Your diet and allergy preferences help guide each pick."], ["03", "Multi-Hotel Cart", "Add favorites from nearby restaurants in one place."], ["04", "Live OTP Tracking", "Track delivery progress and confirm arrival with your OTP."] ].map(([number, title, text]) => <article className="landing-step-card" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
         </div></section>
 
-        <section className="landing-section landing-menu-section" id="menu-preview"><div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div><div className="landing-menu-grid">{landingDishes.map((dish) => <article className="landing-menu-card" key={dish.dishId}><div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">15% OFF</span>}</div><div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.diet === "veg" ? "🌿 Vegetarian" : "🍗 Non-vegetarian"} · {dish.etaMinutes} min</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div><button className="landing-add-button" onClick={() => { setPendingLandingDish(dish); openAuth("signup"); }}>+ Add</button></article>)}</div></section>
+        <section className="landing-section landing-menu-section" id="menu-preview"><div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div><div className="landing-menu-grid">{landingDishes.map((dish) => <article className="landing-menu-card" key={dish.dishId}><div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">15% OFF</span>}</div><div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.diet === "veg" ? "🌿 Vegetarian" : "🍗 Non-vegetarian"} · {dish.etaMinutes} min</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div><button className="landing-add-button" onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></article>)}</div></section>
 
         <section className="landing-section landing-testimonials" id="testimonials"><div className="landing-section-heading"><span>LOCAL LOVE</span><h2>What Navi Mumbai Diners Say</h2><p>A little more confidence with every order.</p></div><div className="landing-review-grid">{[["Pooja S.", "Vashi", "“I love that my food preferences are remembered. Ordering feels easy again.”"], ["Rehan M.", "Belapur", "“The multi-restaurant cart makes group dinners so much simpler.”"], ["Sneha K.", "Nerul", "“I can just say what I’m craving and get thoughtful options back.”"]].map(([name, area, quote]) => <article className="landing-review-card" key={name}><div className="landing-stars">★★★★★</div><p>{quote}</p><strong>{name}</strong><small>{area}, Navi Mumbai</small></article>)}</div></section>
-        <footer className="landing-footer"><a className="landing-brand" href="#home">twiggy genie</a><p>Your friendly AI food assistant, made for your table.</p><div><a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="#menu-preview">Menu</a><a href="#testimonials">Reviews</a></div><small>© 2025 Twiggy Genie · Made with care in Navi Mumbai</small></footer>
+        <footer className="landing-footer"><button className="landing-brand" onClick={() => scrollLandingTo("home")}>twiggy genie</button><p>Your friendly AI food assistant, made for your table.</p><div><button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button></div><div className="landing-footer-auth"><button onClick={() => openAuth("login")}>Log In</button><button onClick={() => openAuth("signup")}>Sign Up</button></div><small>© 2025 Twiggy Genie · Made with care in Navi Mumbai</small></footer>
       </main>
     );
   }
@@ -3472,7 +3477,7 @@ export default function App() {
     return (
       <div className="auth-shell">
         <div className="auth-card">
-          <button type="button" className="auth-back-home" onClick={() => setShowAuthModal(false)}>← Back to Home</button>
+          <button type="button" className="auth-back-home" onClick={() => setAuthView(null)}>← Back to Home</button>
           <h1
             className="brand-title brand-wordmark"
             style={{ color: "#d92d20", fontWeight: 800 }}
@@ -3488,6 +3493,7 @@ export default function App() {
               onClick={() => {
                 setAuthForm((current) => ({ ...current, name: "", phone: "" }));
                 setAuthMode("signup");
+                setAuthView("signup");
               }}
             >
               Sign Up
@@ -3498,6 +3504,7 @@ export default function App() {
               onClick={() => {
                 setAuthForm((current) => ({ ...current, phone: "" }));
                 setAuthMode("login");
+                setAuthView("login");
               }}
             >
               Log In
