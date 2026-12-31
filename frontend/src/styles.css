@@ -93,7 +93,7 @@ button:disabled {
 }
 
 .auth-layout { width: min(1040px, 100%); }
-.tg-auth-shell { position: relative; overflow-x: clip; min-height: 100vh; isolation: isolate; background: transparent; }
+.tg-auth-shell { position: relative; overflow-x: clip; min-height: 100vh; isolation: isolate; background: transparent !important; }
 .tg-auth-shell::before { content: ""; position: fixed; inset: 0; z-index: -2; background-image: url("/imag/kolhapure-Special.jpg"); background-size: cover; background-position: center; filter: blur(2.5px) saturate(1.18) contrast(1.04); transform: scale(1.03); pointer-events: none; }
 .tg-auth-shell::after { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at center, rgba(248,247,251,.56) 0%, rgba(248,247,251,.36) 62%, rgba(248,247,251,.28) 100%); backdrop-filter: none; pointer-events: none; }
 .tg-auth-topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; max-width: 1040px; margin: 0 auto 14px; min-height: 40px; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,.68); backdrop-filter: blur(8px); }
@@ -1737,10 +1737,14 @@ html[data-theme="dark"] .landing-ask-bar { color: #94a3b8; }
 @media (max-width: 768px) {
   .auth-shell { align-items: flex-start; padding: 14px; }
   .auth-layout { width: 100%; }
-  .tg-auth-topbar { grid-template-columns: 1fr auto 1fr; gap: 6px; }
-  .tg-auth-topbar > .brand-title { font-size: 16px; }
-  .auth-back-home { font-size: 11px; }
-  .auth-split-card { display: block; border-radius: 18px; }
+  .tg-auth-shell::before { position: absolute; inset: 0; z-index: 0; filter: blur(2px) saturate(1.2); }
+  .tg-auth-shell::after { position: absolute; inset: 0; z-index: 1; background: rgba(248,247,251,.34); backdrop-filter: none; }
+  html[data-theme="dark"] .tg-auth-shell::after { background: rgba(15,17,26,.54); }
+  .tg-auth-topbar { position: relative; z-index: 2; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; box-sizing: border-box; }
+  .tg-auth-topbar > .auth-back-home { font-size: 12px; white-space: nowrap; }
+  .tg-auth-topbar > .brand-title { font-size: 18px; justify-self: center; white-space: nowrap; }
+  .tg-auth-topbar > .tg-theme-toggle { width: 32px; height: 32px; justify-self: end; flex-shrink: 0; }
+  .auth-split-card { position: relative; z-index: 2; display: block; border-radius: 18px; }
   .auth-showcase { display: none; }
   .auth-form-panel { padding: 16px; }
   .auth-mobile-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 94px; margin: -16px -16px 16px; padding: 12px 14px; color: #fff; border-radius: 18px 18px 12px 12px; background: linear-gradient(120deg,#1e1b4b,#e65125); overflow: hidden; }
