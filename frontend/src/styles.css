@@ -93,11 +93,14 @@ button:disabled {
 }
 
 .auth-layout { width: min(1040px, 100%); }
-.auth-topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; margin: 0 0 14px; }
-.auth-topbar .auth-back-home { justify-self: start; }
-.auth-topbar .brand-title { font-size: 20px; }
-.auth-topbar .tg-theme-toggle { justify-self: end; }
-.auth-split-card { display: grid; grid-template-columns: 1fr 1fr; max-width: none; overflow: hidden; padding: 0; border-radius: 24px; }
+.tg-auth-shell { position: relative; overflow-x: clip; min-height: 100vh; isolation: isolate; background: transparent; }
+.tg-auth-shell::before { content: ""; position: fixed; inset: 0; z-index: -2; background-image: url("/imag/kolhapure-Special.jpg"); background-size: cover; background-position: center; filter: blur(2.5px) saturate(1.18) contrast(1.04); transform: scale(1.03); pointer-events: none; }
+.tg-auth-shell::after { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at center, rgba(248,247,251,.56) 0%, rgba(248,247,251,.36) 62%, rgba(248,247,251,.28) 100%); backdrop-filter: none; pointer-events: none; }
+.tg-auth-topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; max-width: 1040px; margin: 0 auto 14px; min-height: 40px; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,.68); backdrop-filter: blur(8px); }
+.tg-auth-topbar > .auth-back-home { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; gap: 5px; margin: 0 !important; padding: 6px 0; line-height: 1; white-space: nowrap; }
+.tg-auth-topbar > .brand-title { grid-column: 2; justify-self: center; display: inline-flex; align-items: center; margin: 0 !important; line-height: 1; white-space: nowrap; font-size: 20px; }
+.tg-auth-topbar > .tg-theme-toggle { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; justify-content: center; margin: 0 !important; }
+.auth-split-card { display: grid; grid-template-columns: 1fr 1fr; max-width: none; overflow: hidden; padding: 0; border-radius: 24px; box-shadow: 0 24px 60px rgba(15,23,42,.16); }
 .auth-showcase { min-height: 720px; padding: 30px 30px 22px; color: #fff; background: linear-gradient(145deg,#1e1b4b 0%,#373076 48%,#e65125 130%); display: flex; flex-direction: column; justify-content: space-between; }
 .auth-showcase-eyebrow, .auth-mobile-banner > div > span { color: #ffd3b9; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
 .auth-showcase-copy h2 { max-width: 390px; margin: 8px 0 8px; font-size: clamp(25px,3vw,34px); line-height: 1.1; letter-spacing: -.04em; }
@@ -1621,7 +1624,9 @@ html[data-theme="dark"] {
   --shadow-md: 0 8px 24px rgba(0,0,0,.28);
 }
 html[data-theme="dark"] body { background: #0f111a; color: #f8fafc; }
-html[data-theme="dark"] .auth-shell { background: radial-gradient(circle at top left,#211b23 0%,#0f111a 52%); }
+html[data-theme="dark"] .tg-auth-shell { background: transparent; }
+html[data-theme="dark"] .tg-auth-shell::after { background: radial-gradient(circle at center, rgba(15,17,26,.68) 0%, rgba(15,17,26,.52) 100%); backdrop-filter: none; }
+html[data-theme="dark"] .tg-auth-topbar { background: rgba(22,25,38,.72); }
 html[data-theme="dark"] .auth-card,
 html[data-theme="dark"] .panel,
 html[data-theme="dark"] .panel-header,
@@ -1732,8 +1737,8 @@ html[data-theme="dark"] .landing-ask-bar { color: #94a3b8; }
 @media (max-width: 768px) {
   .auth-shell { align-items: flex-start; padding: 14px; }
   .auth-layout { width: 100%; }
-  .auth-topbar { grid-template-columns: 1fr auto 1fr; gap: 6px; margin-bottom: 10px; }
-  .auth-topbar .brand-title { font-size: 16px; }
+  .tg-auth-topbar { grid-template-columns: 1fr auto 1fr; gap: 6px; }
+  .tg-auth-topbar > .brand-title { font-size: 16px; }
   .auth-back-home { font-size: 11px; }
   .auth-split-card { display: block; border-radius: 18px; }
   .auth-showcase { display: none; }
