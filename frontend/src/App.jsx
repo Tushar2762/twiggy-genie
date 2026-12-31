@@ -2583,8 +2583,8 @@ export default function App() {
     phone: "",
     email: "",
     password: "",
-    city: "Navi Mumbai",
-    address: "Kopar Khairane, Navi Mumbai",
+    city: "",
+    address: "",
     diet: "veg",
     allergens: "",
     budget: ""
@@ -3228,6 +3228,8 @@ export default function App() {
           ? {
               ...authForm,
               phone: authForm.phone.trim(),
+              city: authForm.city.trim() || "Navi Mumbai",
+              address: authForm.address.trim() || "Kopar Khairane, Navi Mumbai",
               budget: Number(authForm.budget) || 300,
               allergens: authForm.allergens
                 .split(",")
@@ -3598,7 +3600,7 @@ export default function App() {
   const openAuth = (mode) => {
     setAuthMode(mode);
     setAuthError("");
-    if (mode === "signup") setAuthForm((current) => ({ ...current, name: "", phone: "" }));
+    if (mode === "signup") setAuthForm((current) => ({ ...current, name: "", phone: "", city: "", address: "" }));
     setAuthView(mode);
   };
 
@@ -3655,7 +3657,7 @@ export default function App() {
             <section className="auth-form-panel">
               <div className="auth-mobile-banner"><div><span>YOUR FOOD, YOUR WAY</span><h2>Order Smarter with AI Food Genie</h2></div><AuthSpotlight activeIndex={spotlightIndex} onSelect={setSpotlightIndex} onPause={setSpotlightPaused} /></div>
               <div className="tabs">
-                <button type="button" className={`tab-btn ${authMode === "signup" ? "active" : ""}`} onClick={() => { setAuthForm((current) => ({ ...current, name: "", phone: "" })); setAuthMode("signup"); setAuthView("signup"); }}>Sign Up</button>
+                <button type="button" className={`tab-btn ${authMode === "signup" ? "active" : ""}`} onClick={() => { setAuthForm((current) => ({ ...current, name: "", phone: "", city: "", address: "" })); setAuthMode("signup"); setAuthView("signup"); }}>Sign Up</button>
                 <button type="button" className={`tab-btn ${authMode === "login" ? "active" : ""}`} onClick={() => { setAuthForm((current) => ({ ...current, phone: "" })); setAuthMode("login"); setAuthView("login"); }}>Log In</button>
               </div>
               <form className="form-grid" onSubmit={handleAuthSubmit} autoComplete="off">
@@ -3666,9 +3668,8 @@ export default function App() {
                 <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input type="email" placeholder="Email" autoComplete="off" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required /></label>
                 <div className="tg-password-field"><svg className="tg-password-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input type={showAuthPassword ? "text" : "password"} placeholder="Password" autoComplete={authMode === "signup" ? "new-password" : "off"} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /><button type="button" className="auth-password-toggle" onClick={() => setShowAuthPassword((shown) => !shown)} aria-label={showAuthPassword ? "Hide password" : "Show password"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
                 {authMode === "signup" && <>
-                  <div className="location-row"><input placeholder="City (type manually or click Find Me)" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}/><button type="button" className="find-me-btn" disabled={locating} onClick={() => handleFindMe("auth")}>{locating ? "Finding..." : "Find Me"}</button></div>
-                  <input placeholder="Delivery Address (manual or auto-filled)" value={authForm.address} onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}/>
-                  <div className="auth-diet-field"><span>Diet Profile</span><div className="auth-diet-pills">{[{ value: "veg", label: "Veg", color: "#22a05a" }, { value: "jain", label: "Jain", color: "#22a05a" }, { value: "eggetarian", label: "Eggetarian", color: "#d99a18" }, { value: "nonveg", label: "Non-Veg", color: "#dc3944" }].map((diet) => <button type="button" key={diet.value} className={authForm.diet === diet.value ? "selected" : ""} onClick={() => setAuthForm({ ...authForm, diet: diet.value })}><i style={{ background: diet.color }} />{diet.label}</button>)}</div></div>
+                  <div className="location-row"><input placeholder="e.g. Navi Mumbai" autoComplete="off" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}/><button type="button" className="find-me-btn" disabled={locating} onClick={() => handleFindMe("auth")}>{locating ? "Finding..." : "Find Me"}</button></div>
+                  <input placeholder="e.g. Kopar Khairane, Navi Mumbai" autoComplete="off" value={authForm.address} onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}/>
                   <label className="auth-labeled-field"><span>Allergies (optional)</span><input placeholder="e.g. peanuts" value={authForm.allergens} onChange={(e) => setAuthForm({ ...authForm, allergens: e.target.value })}/></label><label className="auth-labeled-field"><span>Default Budget (&#8377;)</span><input type="number" placeholder="e.g. 300" value={authForm.budget} onChange={(e) => setAuthForm({ ...authForm, budget: e.target.value })}/></label>
                 </>}
                 {authError && <p className="error-text">{authError}</p>}
