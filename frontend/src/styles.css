@@ -1827,6 +1827,27 @@ html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; b
 .landing-feature-card, .landing-step-card, .landing-menu-card, .landing-review-card { transition: transform .2s ease; }
 .landing-page button { transition: transform .16s ease; }
 
+.landing-location { display: inline-flex; align-items: center; gap: 6px; }
+.landing-location svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.landing-badge svg { width: 16px; height: 16px; margin-right: 6px; fill: currentColor; }
+.landing-button-large svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.landing-proof { display: flex; align-items: center; gap: 8px; }
+.landing-stars { display: inline-flex; align-items: center; gap: 1px; color: #ee9a2a; }
+.landing-stars svg { width: 14px; height: 14px; fill: currentColor; }
+.landing-genie-icon svg { width: 18px; height: 18px; fill: currentColor; }
+.landing-prompt svg { width: 14px; height: 14px; margin-left: 3px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.landing-assistant-foot { align-items: center; }
+.landing-assistant-foot svg { width: 14px; height: 14px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.landing-ask-bar svg { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: #d63d1f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.landing-feature-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.landing-review-card .landing-stars svg { width: 14px; height: 14px; }
+.landing-carousel-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 769px) {
+  .landing-menu-carousel { position: relative; padding: 0 44px; }
+  .landing-carousel-prev { left: 4px; top: 50%; transform: translateY(-50%); z-index: 4; }
+  .landing-carousel-next { right: 4px; top: 50%; transform: translateY(-50%); z-index: 4; }
+}
+
 @media (max-width: 768px) {
   .landing-hero { padding: 14px 14px 16px; }
   .landing-badge { margin-bottom: 10px; }
