@@ -1910,3 +1910,40 @@ html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; b
     justify-content: center !important;
   }
 }
+
+@media (max-width: 768px) {
+  .tg-auth-shell {
+    padding: 10px 12px 24px !important;
+    box-sizing: border-box !important;
+  }
+  .tg-auth-topbar {
+    position: relative !important;
+    width: 100% !important;
+    margin: 0 0 10px 0 !important;
+    padding: 8px 52px 8px 14px !important;
+    border-radius: 18px !important;
+    box-sizing: border-box !important;
+  }
+  .tg-auth-topbar > .tg-theme-toggle {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+  }
+  .auth-mobile-banner {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+  .auth-mobile-banner .auth-spotlight {
+    transform: scale(0.88);
+    transform-origin: right center;
+    flex-shrink: 0;
+  }
+  .auth-form-panel .form-group,
+  .auth-form-panel .form-row,
+  .auth-form-panel .form-field {
+    margin-bottom: 9px !important;
+  }
+}
