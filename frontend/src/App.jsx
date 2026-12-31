@@ -1086,7 +1086,7 @@ function isRiceBiryaniText(text = "") {
 }
 
 function isNonDeliveryInquiry(text = "") {
-  return /\bnot\s+received\b|\bdid\s+not\s+receive\b|\bdidn['â]?t\s+receive\b|\bnahi\s+mila\b|\bnahi\s+aali\b|\bmissing\s+parcel\b|\bmarked\s+delivered\b/i.test(
+  return /\bnot\s+received\b|\bdid\s+not\s+receive\b|\bdidn[' ]?t\s+receive\b|\bnahi\s+mila\b|\bnahi\s+aali\b|\bmissing\s+parcel\b|\bmarked\s+delivered\b/i.test(
     String(text || "")
   );
 }
@@ -1282,7 +1282,7 @@ function cleanChatMarkdown(text = "") {
     .replace(/\*\*(.*?)\*\*/g, "$1")
     .replace(/__(.*?)__/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/^\s*\*\s+/gm, "â¢ ");
+    .replace(/^\s*\*\s+/gm, "- ");
 }
 
 function getInitials(name = "Dish") {
@@ -1720,7 +1720,7 @@ function LiveOrderTracker({
     liveOrder.status === "DELIVERED"
       ? "Delivered"
       : liveOrder.status === "OUT_FOR_DELIVERY"
-      ? "Arriving Â· 5 mins"
+      ? "Arriving \u00B7 5 mins"
       : `${Math.max(6, Math.round(baseEta * (1 - stepIndex * 0.22)))} mins`;
 
   const statusHeadline =
@@ -1731,9 +1731,9 @@ function LiveOrderTracker({
       : liveOrder.status === "PREPARING"
       ? "Chef is preparing your meal"
       : liveOrder.status === "OUT_FOR_DELIVERY"
-      ? "Order ready & out for delivery â share OTP"
+      ? "Order ready & out for delivery - share OTP"
       : liveOrder.status === "DELIVERED"
-      ? "OTP verified â Order delivered safely"
+      ? "OTP verified - Order delivered safely"
       : `Order status: ${liveOrder.status}`;
 
   useEffect(() => {
@@ -1832,7 +1832,7 @@ function LiveOrderTracker({
         <div>
           <div style={{ fontSize: 13, fontWeight: 700 }}>{statusHeadline}</div>
           <div style={{ fontSize: 11, opacity: 0.92 }}>
-            Order {liveOrder.orderId} Â· {liveOrder.restaurantName || "Twiggy Kitchen"} ({cityName})
+            Order {liveOrder.orderId} {"\u00B7"} {liveOrder.restaurantName || "Twiggy Kitchen"} ({cityName})
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -1895,8 +1895,8 @@ function LiveOrderTracker({
         >
           <span>
             {smsIsSent
-              ? `SMS sent to ${smsAlert.to}: Order ready & out for delivery Â· OTP ${displayOtp}`
-              : `${smsAlert?.to || customerPhone || "Phone"}: Ready & Out for Delivery Â· OTP ${displayOtp}${
+              ? `SMS sent to ${smsAlert.to}: Order ready & out for delivery - OTP ${displayOtp}`
+              : `${smsAlert?.to || customerPhone || "Phone"}: Ready & Out for Delivery - OTP ${displayOtp}${
                   smsAlert?.reason ? ` (${smsAlert.reason})` : ""
                 }`}
           </span>
@@ -1975,11 +1975,11 @@ function LiveOrderTracker({
               </div>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#182032" }}>
-                  {rider.name} Â· {rider.rating} â Â·{" "}
+                  {rider.name} - {rider.rating} -
                   <span style={{ color: "#d92d20", fontWeight: 700 }}>{distanceLabel}</span>
                 </div>
                 <div style={{ fontSize: 11, color: "#5d677e" }}>
-                  Bike: {rider.vehicle} Â· {rider.phone}
+                  Bike: {rider.vehicle} - {rider.phone}
                 </div>
               </div>
             </div>
@@ -2284,7 +2284,7 @@ function LiveOrderTracker({
                   fontWeight: 600
                 }}
               >
-                Claim {disputeTicket.ticketId} logged ({disputeTicket.resolution}) â GPS drop-off
+                Claim {disputeTicket.ticketId} logged ({disputeTicket.resolution}) - GPS drop-off
                 verified &amp; escalated to support.
               </div>
             )}
@@ -3317,7 +3317,7 @@ export default function App() {
           { role: "user", content: text, traces: [] },
           {
             role: "assistant",
-            content: "I couldnât find a recent order to attach to this inquiry. Open Previous Orders and try again.",
+            content: "I couldn't find a recent order to attach to this inquiry. Open Previous Orders and try again.",
             traces: []
           }
         ]);
@@ -3338,7 +3338,7 @@ export default function App() {
         { role: "user", content: text, traces: [] },
         {
           role: "assistant",
-          content: `Iâm sorry your order was marked delivered but didnât reach you. Order ${orderId} was assigned to ${rider.name} (${rider.phone}). Support ticket ${ticketId} is open. Choose a resolution below.`,
+          content: `I'm sorry your order was marked delivered but didn't reach you. Order ${orderId} was assigned to ${rider.name} (${rider.phone}). Support ticket ${ticketId} is open. Choose a resolution below.`,
           traces: [],
           supportInquiry
         }
@@ -3693,7 +3693,7 @@ export default function App() {
             </strong>
             <div className="topbar-sub">
               <span>AI Food Assistant</span>
-              <span className="mcp-dot">â MCP Active</span>
+              <span className="mcp-dot">MCP Active</span>
             </div>
           </div>
           <form className="location-pill-form hide-mobile" onSubmit={handleSaveManualLocation}>
@@ -3718,7 +3718,7 @@ export default function App() {
 
         <div className="topbar-right">
           <ThemeToggle theme={theme} onClick={toggleTheme} />
-          <span className="pill green">â {user.diet === "veg" ? "Veg Only" : user.diet}</span>
+          <span className="pill green"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: user.diet === "nonveg" ? "#dc3944" : user.diet === "eggetarian" ? "#d99a18" : "#22a05a", marginRight: 5 }} />{user.diet === "veg" ? "Veg Only" : user.diet}</span>
           <span className="pill amber hide-mobile">
             {noPeanuts
               ? "No Peanuts"
@@ -3733,7 +3733,7 @@ export default function App() {
               fontWeight: 700
             }}
           >
-            Budget: â¹{budgetLimit} Max
+            Budget: {"\u20B9"}{budgetLimit} Max
           </span>
           <span
             className="user-badge hide-mobile"
@@ -3854,7 +3854,7 @@ export default function App() {
                 }}
               >
                 <div style={{ fontSize: 12, fontWeight: 700, color: "#182032" }}>
-                  {hotel.name} Â· {hotel.rating} â
+                  {hotel.name} {"\u00B7"} {hotel.rating} <svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" style={{ fill: "#f5a623", verticalAlign: "-1px" }}><path d="m10 1.5 2.6 5.3 5.9.9-4.25 4.15 1 5.85L10 14.95l-5.25 2.75 1-5.85L1.5 7.7l5.9-.9L10 1.5Z" /></svg>
                 </div>
                 <div style={{ fontSize: 11, color: "#667085" }}>{hotel.cuisine}</div>
               </button>
@@ -3864,7 +3864,7 @@ export default function App() {
           <div className={`chat-scroll ${liveOrder ? "with-live-order" : ""}`}>
             {memory && (
               <div className="memory-banner">
-                <span>From your favorites â &ldquo;{memory.suggestionPrompt}&rdquo;</span>
+                <span>From your favorites - "{memory.suggestionPrompt}"</span>
                 <button
                   type="button"
                   className="secondary-btn"
@@ -3893,7 +3893,7 @@ export default function App() {
                           className={`trace-card ${trace.status === "blocked" ? "blocked" : ""}`}
                         >
                           <summary>
-                            {trace.status === "blocked" ? "!" : "â"} {trace.tool}{" "}
+                            {trace.status === "blocked" ? "!" : "OK"} {trace.tool}{" "}
                             <span className="trace-args">{JSON.stringify(trace.args)}</span>
                           </summary>
                           <pre>{JSON.stringify(trace.result, null, 2)}</pre>
@@ -4055,12 +4055,12 @@ export default function App() {
                                     {dish.name} ({formatSpiceLabel(dish.spiceLevel)})
                                   </strong>
                                   <div className="dish-meta">
-                                    <span className="dot-veg">â {dish.diet}</span>
+                                    <span className="dot-veg"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: dish.diet === "nonveg" ? "#dc3944" : dish.diet === "eggetarian" ? "#d99a18" : "#22a05a", marginRight: 5 }} />{dish.diet}</span>
                                     <span>{dish.etaMinutes || 25} min ETA</span>
                                   </div>
                                   <div className="dish-card-footer">
                                     <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                                      <strong className="dish-price">â¹{offerPrice}</strong>
+                                      <strong className="dish-price">{"\u20B9"}{offerPrice}</strong>
                                       {discountPct > 0 && (
                                         <span
                                           style={{
@@ -4069,7 +4069,7 @@ export default function App() {
                                             textDecoration: "line-through"
                                           }}
                                         >
-                                          â¹{dish.price}
+                                          {"\u20B9"}{dish.price}
                                         </span>
                                       )}
                                     </div>
@@ -4082,7 +4082,7 @@ export default function App() {
                                       {addingDishId === dish.dishId
                                         ? "..."
                                         : isAdded
-                                        ? "â Added"
+                                        ? "Added"
                                         : "+ Add"}
                                     </button>
                                   </div>
@@ -4100,7 +4100,7 @@ export default function App() {
                               disabled={sending}
                               onClick={() => sendChatMessage("Preview my order")}
                             >
-                              Yes, preview order (â¹{finalPayable})
+                              Yes, preview order ({"\u20B9"}{finalPayable})
                             </button>
                           )}
                           <button
@@ -4182,7 +4182,7 @@ export default function App() {
             </button>
             <input
               ref={chatInputRef}
-              placeholder={`Order something spicy under â¹${budgetLimit} that arrives in 30 minutes...`}
+              placeholder={`Order something spicy under \u20B9${budgetLimit} that arrives in 30 minutes...`}
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
@@ -4203,7 +4203,7 @@ export default function App() {
               <strong>Live Cart</strong>
               <div className="muted" style={{ fontSize: 12 }}>
                 {cart.restaurantName
-                  ? `${cart.restaurantName} (${cityInput}) Â· ${cart.restaurantRating || 4.6} â Â· ${cart.etaMinutes} mins ETA`
+                  ? <>{cart.restaurantName} ({cityInput}) {"\u00B7"} {cart.restaurantRating || 4.6} <svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" style={{ fill: "#f5a623", verticalAlign: "-1px" }}><path d="m10 1.5 2.6 5.3 5.9.9-4.25 4.15 1 5.85L10 14.95l-5.25 2.75 1-5.85L1.5 7.7l5.9-.9L10 1.5Z" /></svg> {"\u00B7"} {cart.etaMinutes} mins ETA</>
                   : "Start a chat to add items"}
               </div>
             </div>
@@ -4279,7 +4279,7 @@ export default function App() {
                       {orderHistory.map((ord) => {
                     const orderedItemsText =
                       Array.isArray(ord.items) && ord.items.length > 0
-                        ? ord.items.map((it) => `${it.name} Ã ${it.quantity || 1}`).join(", ")
+                        ? ord.items.map((it) => `${it.name} x ${it.quantity || 1}`).join(", ")
                         : ord.restaurantName || "Food Order";
                     return (
                       <div
@@ -4304,10 +4304,10 @@ export default function App() {
                             <strong>Order ID:</strong> {ord.orderId}
                           </div>
                           <div style={{ fontSize: 11, color: "#157347" }}>
-                            <strong>Bill:</strong> â¹{Number(ord.totalAmount || 0).toFixed(2)}
+                            <strong>Bill:</strong> {"\u20B9"}{Number(ord.totalAmount || 0).toFixed(2)}
                           </div>
                           <div className="muted" style={{ fontSize: 11 }}>
-                            <strong>Date:</strong> {formatOrderDate(ord.createdAt)} Â· {ord.status}
+                            <strong>Date:</strong> {formatOrderDate(ord.createdAt)} {"\u00B7"} {ord.status}
                           </div>
                         </div>
                         <button
@@ -4375,15 +4375,15 @@ export default function App() {
                           <div>
                             <strong>{item.name}</strong>
                             <div className="muted" style={{ fontSize: 12 }}>
-                              {formatSpiceLabel(item.spiceLevel)} Â· 100% {item.diet}
-                              {noPeanuts ? " Â· Peanut-Free" : ""}
+                              {formatSpiceLabel(item.spiceLevel)} {"\u00B7"} 100% {item.diet}
+                              {noPeanuts ? " \u00B7 Peanut-Free" : ""}
                             </div>
                             <div className="qty-stepper">
                               <button
                                 type="button"
                                 onClick={() => handleUpdateQuantity(item.dishId, item.quantity - 1)}
                               >
-                                â
+                                -
                               </button>
                               <span>{item.quantity}</span>
                               <button
@@ -4441,36 +4441,36 @@ export default function App() {
                     <div className="summary-box">
                       <div className="summary-row">
                         <span>Item Total</span>
-                        <span>â¹{Number(cart.itemTotal || 0).toFixed(2)}</span>
+                        <span>{"\u20B9"}{Number(cart.itemTotal || 0).toFixed(2)}</span>
                       </div>
                       <div className="summary-row">
                         <span>Delivery Partner Fee</span>
-                        <span>â¹{Number(cart.deliveryFee || 0).toFixed(2)}</span>
+                        <span>{"\u20B9"}{Number(cart.deliveryFee || 0).toFixed(2)}</span>
                       </div>
                       <div className="summary-row">
                         <span>Taxes &amp; GST</span>
-                        <span>â¹{Number(cart.taxes || 0).toFixed(2)}</span>
+                        <span>{"\u20B9"}{Number(cart.taxes || 0).toFixed(2)}</span>
                       </div>
                       {appliedCoupon && (
                         <div className="summary-row" style={{ color: "#157347", fontWeight: 700 }}>
                           <span>Coupon ({appliedCoupon.code})</span>
-                          <span>ââ¹{couponDiscount.toFixed(2)}</span>
+                          <span>-{"\u20B9"}{couponDiscount.toFixed(2)}</span>
                         </div>
                       )}
                       <div className="summary-row total-row">
                         <strong>Total</strong>
                         <div className="total-right">
                           {finalPayable <= budgetLimit && (
-                            <span className="pill green">â Under â¹{budgetLimit} Budget</span>
+                            <span className="pill green">Under {"\u20B9"}{budgetLimit} Budget</span>
                           )}
-                          <strong>â¹{finalPayable.toFixed(2)}</strong>
+                          <strong>{"\u20B9"}{finalPayable.toFixed(2)}</strong>
                         </div>
                       </div>
                     </div>
 
                     {finalPayable > 2000 && (
                       <span className="pill amber">
-                        Above â¹2,000 â requires second confirmation
+                        Above {"\u20B9"}2,000 - requires second confirmation
                       </span>
                     )}
 
@@ -4480,7 +4480,7 @@ export default function App() {
                       disabled={sending}
                       onClick={() => sendChatMessage("Preview my order")}
                     >
-                      Preview Order (â¹{finalPayable})
+                      Preview Order ({"\u20B9"}{finalPayable})
                     </button>
                   </>
                 )}
@@ -4503,7 +4503,7 @@ export default function App() {
           className={`mobile-nav-btn ${mobileTab === "cart" ? "active" : ""}`}
           onClick={() => setMobileTab("cart")}
         >
-          Cart ({cartItemCount} Â· â¹{finalPayable || 0})
+          Cart ({cartItemCount} {"\u00B7"} {"\u20B9"}{finalPayable || 0})
         </button>
       </nav>
     </>
