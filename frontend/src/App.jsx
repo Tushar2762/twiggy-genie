@@ -2513,6 +2513,32 @@ function ThemeToggle({ theme, onClick }) {
   );
 }
 
+const AUTH_SPOTLIGHT_DISHES = [
+  { id: "kolhapuri", name: "Kolhapuri", caption: "Kolhapuri Special · Spicy & Rich", image: "/imag/kolhapure-Special.jpg" },
+  { id: "chicken", name: "Chicken", caption: "Chicken Masala · Fresh & Smoky", image: "/imag/chicken-combo.avif" },
+  { id: "sweets", name: "Sweets", caption: "Classic Sweets · Warm & Festive", image: "/imag/jilebi.jpg" }
+];
+
+function AuthSpotlight({ activeIndex, onSelect, onPause }) {
+  const activeDish = AUTH_SPOTLIGHT_DISHES[activeIndex];
+  const previews = AUTH_SPOTLIGHT_DISHES.filter((_, index) => index !== activeIndex);
+  return (
+    <div className="auth-spotlight" onMouseEnter={() => onPause(true)} onMouseLeave={() => onPause(false)} onFocus={() => onPause(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onPause(false); }}>
+      <div className="auth-spotlight-stage">
+        {previews.map((dish) => {
+          const index = AUTH_SPOTLIGHT_DISHES.indexOf(dish);
+          return <button key={dish.id} type="button" className={`auth-preview auth-preview-${index}`} onClick={() => onSelect(index)} aria-label={`Show ${dish.name}`}><img src={dish.image} alt="" /></button>;
+        })}
+        <div className="auth-spotlight-image" key={activeDish.id}><img src={activeDish.image} alt={activeDish.name} /></div>
+      </div>
+      <strong className="auth-spotlight-caption">{activeDish.caption}</strong>
+      <div className="auth-spotlight-dots" aria-label="Dish spotlight">
+        {AUTH_SPOTLIGHT_DISHES.map((dish, index) => <button type="button" key={dish.id} className={index === activeIndex ? "active" : ""} onClick={() => onSelect(index)} aria-label={dish.name}>{dish.name}</button>)}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem("twiggy_token") || "");
   const [user, setUser] = useState(null);
@@ -2531,6 +2557,18 @@ export default function App() {
   const [menuSlideDistance, setMenuSlideDistance] = useState(0);
   const [isMenuPaused, setIsMenuPaused] = useState(false);
   const [showAllMobileMenu, setShowAllMobileMenu] = useState(false);
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [spotlightPaused, setSpotlightPaused] = useState(false);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+
+  useEffect(() => {
+    if (!user && (authView === "login" || authView === "signup") && !prefersReducedMotion && !spotlightPaused) {
+      const timer = window.setInterval(() => setSpotlightIndex((index) => (index + 1) % AUTH_SPOTLIGHT_DISHES.length), 2500);
+      return () => window.clearInterval(timer);
+    }
+    return undefined;
+  }, [authView, user, prefersReducedMotion, spotlightPaused]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -3181,6 +3219,7 @@ export default function App() {
   async function handleAuthSubmit(e) {
     e.preventDefault();
     setAuthError("");
+    setAuthSubmitting(true);
     if (authMode === "signup") setCustomerPhone(toTenDigitMobile(authForm.phone));
     try {
       const payload =
@@ -3218,6 +3257,8 @@ export default function App() {
       setCustomerPhone(savedPhone);
     } catch (err) {
       setAuthError(err.message);
+    } finally {
+      setAuthSubmitting(false);
     }
   }
 
@@ -3664,133 +3705,41 @@ export default function App() {
   if (!token || !user) {
     return (
       <div className="auth-shell">
-        <div className="auth-card">
-          <div className="auth-top-actions"><button type="button" className="auth-back-home" onClick={() => setAuthView(null)}>← Back to Home</button><ThemeToggle theme={theme} onClick={toggleTheme} /></div>
-          <h1
-            className="brand-title brand-wordmark"
-            style={{ color: "#d92d20", fontWeight: 800 }}
-          >
-            <span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span>
-          </h1>
-          <p className="muted">AI Food Assistant · MCP Active</p>
-
-          <div className="tabs">
-            <button
-              type="button"
-              className={`tab-btn ${authMode === "signup" ? "active" : ""}`}
-              onClick={() => {
-                setAuthForm((current) => ({ ...current, name: "", phone: "" }));
-                setAuthMode("signup");
-                setAuthView("signup");
-              }}
-            >
-              Sign Up
-            </button>
-            <button
-              type="button"
-              className={`tab-btn ${authMode === "login" ? "active" : ""}`}
-              onClick={() => {
-                setAuthForm((current) => ({ ...current, phone: "" }));
-                setAuthMode("login");
-                setAuthView("login");
-              }}
-            >
-              Log In
-            </button>
+        <div className="auth-layout">
+          <div className="auth-topbar"><button type="button" className="auth-back-home" onClick={() => setAuthView(null)}>? Back to Home</button><h1 className="brand-title brand-wordmark"><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></h1><ThemeToggle theme={theme} onClick={toggleTheme} /></div>
+          <div className="auth-card auth-split-card">
+            <section className="auth-showcase">
+              <div className="auth-showcase-copy"><span className="auth-showcase-eyebrow">YOUR FOOD, YOUR WAY</span><h2>Order Smarter with AI Food Genie</h2><ul><li>Diet &amp; Allergy Guardrails</li><li>Multi-Hotel Live Cart</li><li>Live OTP Tracking</li></ul></div>
+              <div className="auth-desktop-spotlight"><AuthSpotlight activeIndex={spotlightIndex} onSelect={setSpotlightIndex} onPause={setSpotlightPaused} /></div>
+            </section>
+            <section className="auth-form-panel">
+              <div className="auth-mobile-banner"><div><span>YOUR FOOD, YOUR WAY</span><h2>Order Smarter with AI Food Genie</h2></div><AuthSpotlight activeIndex={spotlightIndex} onSelect={setSpotlightIndex} onPause={setSpotlightPaused} /></div>
+              <div className="tabs">
+                <button type="button" className={`tab-btn ${authMode === "signup" ? "active" : ""}`} onClick={() => { setAuthForm((current) => ({ ...current, name: "", phone: "" })); setAuthMode("signup"); setAuthView("signup"); }}>Sign Up</button>
+                <button type="button" className={`tab-btn ${authMode === "login" ? "active" : ""}`} onClick={() => { setAuthForm((current) => ({ ...current, phone: "" })); setAuthMode("login"); setAuthView("login"); }}>Log In</button>
+              </div>
+              <form className="form-grid" onSubmit={handleAuthSubmit} autoComplete="off">
+                {authMode === "signup" && <>
+                  <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 2.8-6 7-6s6.5 2 7 6"/></svg><input placeholder="e.g. Aarav Patil" autoComplete="off" value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} required /></label>
+                  <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 6h4M11 18h2"/></svg><span className="auth-phone-prefix">+91</span><input type="tel" placeholder="e.g. 9876543210" autoComplete="off" value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} required /></label>
+                </>}
+                <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input type="email" placeholder="Email" autoComplete="off" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required /></label>
+                <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input type={showAuthPassword ? "text" : "password"} placeholder="Password" autoComplete={authMode === "signup" ? "new-password" : "off"} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /><button type="button" className="auth-password-toggle" onClick={() => setShowAuthPassword((shown) => !shown)} aria-label={showAuthPassword ? "Hide password" : "Show password"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></label>
+                {authMode === "signup" && <>
+                  <div className="location-row"><input placeholder="City (type manually or click Find Me)" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}/><button type="button" className="find-me-btn" disabled={locating} onClick={() => handleFindMe("auth")}>{locating ? "Finding..." : "Find Me"}</button></div>
+                  <input placeholder="Delivery Address (manual or auto-filled)" value={authForm.address} onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}/>
+                  <div className="auth-diet-field"><span>Diet Profile</span><div className="auth-diet-pills">{[{ value: "veg", label: "Veg", color: "#22a05a" }, { value: "jain", label: "Jain", color: "#22a05a" }, { value: "eggetarian", label: "Eggetarian", color: "#d99a18" }, { value: "nonveg", label: "Non-Veg", color: "#dc3944" }].map((diet) => <button type="button" key={diet.value} className={authForm.diet === diet.value ? "selected" : ""} onClick={() => setAuthForm({ ...authForm, diet: diet.value })}><i style={{ background: diet.color }} />{diet.label}</button>)}</div></div>
+                  <input placeholder="Allergens (comma separated, e.g. peanuts, dairy)" value={authForm.allergens} onChange={(e) => setAuthForm({ ...authForm, allergens: e.target.value })}/><input type="number" placeholder="Default Budget (?)" value={authForm.budget} onChange={(e) => setAuthForm({ ...authForm, budget: e.target.value })}/>
+                </>}
+                {authError && <p className="error-text">{authError}</p>}
+                <button type="submit" className="primary-btn" disabled={authSubmitting}>{authSubmitting && <span className="auth-spinner" />}{authSubmitting ? (authMode === "signup" ? "Creating account..." : "Signing in...") : (authMode === "signup" ? "Create Account" : "Log In")}</button>
+              </form>
+            </section>
           </div>
-
-          <form
-            className="form-grid"
-            onSubmit={handleAuthSubmit}
-            autoComplete={authMode === "signup" ? "off" : undefined}
-          >
-            {authMode === "signup" && (
-              <>
-                <input
-                  placeholder="e.g. Aarav Patil"
-                  value={authForm.name}
-                  onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                  required
-                />
-                <input
-                  type="tel"
-                  placeholder="e.g. 9876543210"
-                  autoComplete="off"
-                  value={authForm.phone}
-                  onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                  required
-                />
-              </>
-            )}
-            <input
-              type="email"
-              placeholder="Email"
-              value={authForm.email}
-              onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-              required
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              autoComplete={authMode === "signup" ? "new-password" : undefined}
-              value={authForm.password}
-              onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-              required
-            />
-            {authMode === "signup" && (
-              <>
-                <div className="location-row">
-                  <input
-                    placeholder="City (type manually or click Find Me)"
-                    value={authForm.city}
-                    onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}
-                  />
-                  <button
-                    type="button"
-                    className="find-me-btn"
-                    disabled={locating}
-                    onClick={() => handleFindMe("auth")}
-                  >
-                    {locating ? "Finding..." : "Find Me"}
-                  </button>
-                </div>
-                <input
-                  placeholder="Delivery Address (manual or auto-filled)"
-                  value={authForm.address}
-                  onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}
-                />
-                <select
-                  value={authForm.diet}
-                  onChange={(e) => setAuthForm({ ...authForm, diet: e.target.value })}
-                >
-                  <option value="veg">Veg</option>
-                  <option value="jain">Jain</option>
-                  <option value="eggetarian">Eggetarian</option>
-                  <option value="nonveg">Non-Veg</option>
-                </select>
-                <input
-                  placeholder="Allergens (comma separated, e.g. peanuts, dairy)"
-                  value={authForm.allergens}
-                  onChange={(e) => setAuthForm({ ...authForm, allergens: e.target.value })}
-                />
-                <input
-                  type="number"
-                  placeholder="Default Budget (₹)"
-                  value={authForm.budget}
-                  onChange={(e) => setAuthForm({ ...authForm, budget: e.target.value })}
-                />
-              </>
-            )}
-            {authError && <p className="error-text">{authError}</p>}
-            <button type="submit" className="primary-btn">
-              {authMode === "signup" ? "Create Account" : "Log In"}
-            </button>
-          </form>
         </div>
       </div>
     );
   }
-
   return (
     <>
       <header className="topbar">
