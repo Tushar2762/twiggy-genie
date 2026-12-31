@@ -112,14 +112,14 @@ button:disabled {
 .auth-form-panel { min-width: 0; padding: 32px; background: var(--surface); }
 .auth-desktop-spotlight { margin-top: 10px; }
 .auth-spotlight { display: flex; flex-direction: column; align-items: center; }
-.auth-spotlight-stage { position: relative; width: min(100%,340px); max-width: 340px; margin: 0 auto; aspect-ratio: 1.35; display: flex; align-items: center; justify-content: center; }
-.auth-spotlight-stage::before { content: ""; position: absolute; width: 64%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,167,100,.33); filter: blur(18px); }
-.tg-spotlight-float { position: relative; z-index: 2; width: 156px; height: 156px; flex: 0 0 156px; animation: tgSpotlightFloat 3.2s ease-in-out infinite; }
-.tg-spotlight-img { width: 100%; height: 100%; overflow: hidden; border: 5px solid rgba(255,255,255,.82); border-radius: 50%; box-shadow: 0 0 0 8px rgba(255,187,125,.2),0 14px 38px rgba(23,14,40,.3); animation: tgSpotlightSwap .48s cubic-bezier(.22,1,.36,1) forwards; }
-.tg-spotlight-img img, .auth-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.auth-preview { position: absolute; top: 50%; z-index: 3; width: 56px; height: 56px; padding: 0; border: 2px solid rgba(255,255,255,.85); border-radius: 50%; overflow: hidden; box-shadow: 0 8px 20px rgba(18,12,37,.3); background: #fff; transform: translateY(-50%); transition: transform .25s ease, opacity .25s ease; }
-.auth-preview:hover { transform: translateY(-50%) scale(1.08); }
-.auth-preview-0 { left: 6px; }.auth-preview-1 { right: 6px; }
+.tg-spotlight-stage { position: relative; width: 320px; max-width: 100%; height: 176px; margin: 8px auto 12px; display: flex; align-items: center; justify-content: center; }
+.tg-spotlight-stage::before { content: ""; position: absolute; width: 64%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,167,100,.33); filter: blur(18px); }
+.tg-spotlight-float { position: relative; z-index: 2; width: 152px; height: 152px; flex: 0 0 152px; border-radius: 999px; animation: tgSpotlightFloat 3.4s ease-in-out infinite; }
+.tg-spotlight-img { display: block; width: 100%; height: 100%; object-fit: cover; border: 5px solid rgba(255,255,255,.82); border-radius: 999px; box-shadow: 0 0 0 8px rgba(255,187,125,.2),0 14px 38px rgba(23,14,40,.3); animation: tgSpotlightSwap .45s ease-out both; }
+.tg-spotlight-thumb { position: absolute; top: 50%; z-index: 4; width: 56px; height: 56px; border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.9); padding: 0; cursor: pointer; background: #fff; transform: translateY(-50%); transition: transform .25s ease, opacity .25s ease; }
+.tg-spotlight-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tg-spotlight-thumb:hover { transform: translateY(-50%) scale(1.06); opacity: .9; }
+.tg-spotlight-thumb-left { left: 4px; }.tg-spotlight-thumb-right { right: 4px; }
 .auth-spotlight-caption { margin-top: 5px; font-size: 13px; }
 .auth-spotlight-dots { display: flex; gap: 6px; margin-top: 10px; }
 .auth-spotlight-dots button { padding: 0; width: 8px; height: 8px; overflow: hidden; border: 0; border-radius: 99px; background: currentColor; opacity: .38; color: inherit; font-size: 0; transition: width .2s,opacity .2s; }
@@ -136,7 +136,10 @@ button:disabled {
 .tg-phone-box > svg { flex: 0 0 16px; width: 16px; height: 16px; color: #8b91a0; }
 .tg-phone-box > span { flex-shrink: 0; padding-right: 8px; margin-right: 8px; border-right: 1px solid rgba(15,23,42,.14); color: var(--text-secondary); font-size: 12px; }
 .tg-phone-box > input { flex: 1; min-width: 0; height: 100%; padding: 0 !important; border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; }
-.auth-field .auth-password-toggle { position: absolute; right: 8px; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; border: 0; background: transparent; color: var(--muted); }
+.tg-password-field { position: relative; display: flex; align-items: center; width: 100%; height: 42px; margin-bottom: 12px; }
+.tg-password-lock { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: none; stroke: #8b91a0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tg-password-field > input { width: 100%; height: 100%; padding-left: 40px !important; padding-right: 42px !important; margin: 0 !important; box-sizing: border-box; }
+.auth-password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; padding: 0; margin: 0; z-index: 3; cursor: pointer; color: var(--muted); }
 .auth-password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .auth-field:has(.auth-password-toggle) input { padding-right: 40px; }
 .auth-labeled-field { display: grid; gap: 4px; }
@@ -150,8 +153,8 @@ button:disabled {
 .auth-diet-pills i { width: 7px; height: 7px; border-radius: 50%; }
 .auth-spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,.48); border-top-color: #fff; border-radius: 50%; animation: auth-spin .7s linear infinite; }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
-@keyframes tgSpotlightSwap { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
-@keyframes tgSpotlightFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+@keyframes tgSpotlightSwap { from { opacity: .25; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+@keyframes tgSpotlightFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
 
 .brand-title {
   margin: 0;
@@ -1739,13 +1742,13 @@ html[data-theme="dark"] .landing-ask-bar { color: #94a3b8; }
   .auth-mobile-banner > div { min-width: 0; }
   .auth-mobile-banner h2 { max-width: 205px; margin: 4px 0 0; font-size: 16px; line-height: 1.15; }
   .auth-mobile-banner .auth-spotlight { width: 84px; flex: 0 0 84px; }
-  .auth-mobile-banner .auth-spotlight-stage { width: 80px; aspect-ratio: 1; }
+  .auth-mobile-banner .tg-spotlight-stage { width: 80px; height: 80px; margin: 0 auto; }
   .auth-mobile-banner .tg-spotlight-float { width: 46px; height: 46px; flex-basis: 46px; }
   .auth-mobile-banner .tg-spotlight-img { border-width: 2px; box-shadow: 0 0 0 4px rgba(255,187,125,.2); }
-  .auth-mobile-banner .auth-preview { width: 23px; height: 23px; border-width: 1px; }
-  .auth-mobile-banner .auth-preview-0 { left: 1px; }.auth-mobile-banner .auth-preview-1 { right: 1px; }
+  .auth-mobile-banner .tg-spotlight-thumb { width: 23px; height: 23px; border-width: 1px; }
+  .auth-mobile-banner .tg-spotlight-thumb-left { left: 1px; }.auth-mobile-banner .tg-spotlight-thumb-right { right: 1px; }
   .auth-mobile-banner .auth-spotlight-caption, .auth-mobile-banner .auth-spotlight-dots, .auth-mobile-banner .auth-trust-strip { display: none; }
-  .auth-spotlight-stage::before { filter: blur(8px); }
+  .tg-spotlight-stage::before { filter: blur(8px); }
   .auth-card .muted { margin-bottom: 14px; }
   .tg-theme-toggle,
   .topbar-right > .tg-theme-toggle { flex-basis: 30px; width: 30px; height: 30px; padding: 5px !important; }
@@ -1756,7 +1759,7 @@ html[data-theme="dark"] .landing-ask-bar { color: #94a3b8; }
 @media (prefers-reduced-motion: reduce) {
   .tg-spotlight-float, .tg-spotlight-img, .auth-spinner { animation: none !important; }
   .tg-spotlight-img { opacity: 1; transform: none; }
-  .auth-preview, .auth-spotlight-dots button { transition: none; }
+  .tg-spotlight-thumb, .auth-spotlight-dots button { transition: none; }
 }
 .history-delete-area { display: flex; justify-content: flex-end; margin-top: 4px; }
 .history-delete-button,

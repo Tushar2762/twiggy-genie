@@ -2514,9 +2514,9 @@ function ThemeToggle({ theme, onClick }) {
 }
 
 const AUTH_SPOTLIGHT_DISHES = [
-  { id: "kolhapuri", name: "Kolhapuri", caption: "Kolhapuri Special Â· Spicy & Rich", image: "/imag/kolhapure-Special.jpg" },
-  { id: "chicken", name: "Chicken", caption: "Chicken Masala Â· Fresh & Smoky", image: "/imag/chicken-combo.avif" },
-  { id: "sweets", name: "Sweets", caption: "Classic Sweets Â· Warm & Festive", image: "/imag/jilebi.jpg" }
+  { id: "kolhapuri", name: "Kolhapuri", caption: "Kolhapuri Special - Spicy & Rich", image: "/imag/kolhapure-Special.jpg" },
+  { id: "chicken", name: "Chicken", caption: "Chicken Masala - Fresh & Smoky", image: "/imag/chicken-combo.avif" },
+  { id: "sweets", name: "Sweets", caption: "Classic Sweets - Warm & Festive", image: "/imag/jilebi.jpg" }
 ];
 
 function AuthSpotlight({ activeIndex, onSelect, onPause }) {
@@ -2524,12 +2524,12 @@ function AuthSpotlight({ activeIndex, onSelect, onPause }) {
   const previews = AUTH_SPOTLIGHT_DISHES.filter((_, index) => index !== activeIndex);
   return (
     <div className="auth-spotlight" onMouseEnter={() => onPause(true)} onMouseLeave={() => onPause(false)} onFocus={() => onPause(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onPause(false); }}>
-      <div className="auth-spotlight-stage">
+      <div className="tg-spotlight-stage">
         {previews.map((dish) => {
           const index = AUTH_SPOTLIGHT_DISHES.indexOf(dish);
-          return <button key={dish.id} type="button" className={`auth-preview auth-preview-${index}`} onClick={() => onSelect(index)} aria-label={`Show ${dish.name}`}><img src={dish.image} alt="" /></button>;
+          return <button key={dish.id} type="button" className={`tg-spotlight-thumb ${index === 0 ? "tg-spotlight-thumb-left" : "tg-spotlight-thumb-right"}`} onClick={() => onSelect(index)} aria-label={`Show ${dish.name}`}><img src={dish.image} alt="" /></button>;
         })}
-        <div className="tg-spotlight-float"><div className="tg-spotlight-img" key={activeDish.id}><img src={activeDish.image} alt={activeDish.name} /></div></div>
+        <div className="tg-spotlight-float"><img key={activeDish.id} className="tg-spotlight-img" src={activeDish.image} alt={activeDish.name} /></div>
       </div>
       <strong className="auth-spotlight-caption">{activeDish.caption}</strong>
       <div className="auth-spotlight-dots" aria-label="Dish spotlight">
@@ -3725,7 +3725,7 @@ export default function App() {
                   <div className="tg-phone-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M7 3h10v18H7zM10 6h4M11 18h2"/></svg><span>+91</span><input type="tel" placeholder="e.g. 9876543210" autoComplete="off" value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} required /></div>
                 </>}
                 <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input type="email" placeholder="Email" autoComplete="off" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required /></label>
-                <label className="auth-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input type={showAuthPassword ? "text" : "password"} placeholder="Password" autoComplete={authMode === "signup" ? "new-password" : "off"} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /><button type="button" className="auth-password-toggle" onClick={() => setShowAuthPassword((shown) => !shown)} aria-label={showAuthPassword ? "Hide password" : "Show password"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></label>
+                <div className="tg-password-field"><svg className="tg-password-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input type={showAuthPassword ? "text" : "password"} placeholder="Password" autoComplete={authMode === "signup" ? "new-password" : "off"} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /><button type="button" className="auth-password-toggle" onClick={() => setShowAuthPassword((shown) => !shown)} aria-label={showAuthPassword ? "Hide password" : "Show password"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
                 {authMode === "signup" && <>
                   <div className="location-row"><input placeholder="City (type manually or click Find Me)" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}/><button type="button" className="find-me-btn" disabled={locating} onClick={() => handleFindMe("auth")}>{locating ? "Finding..." : "Find Me"}</button></div>
                   <input placeholder="Delivery Address (manual or auto-filled)" value={authForm.address} onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}/>
