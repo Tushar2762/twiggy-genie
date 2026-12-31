@@ -1086,7 +1086,7 @@ function isRiceBiryaniText(text = "") {
 }
 
 function isNonDeliveryInquiry(text = "") {
-  return /\bnot\s+received\b|\bdid\s+not\s+receive\b|\bdidn['’]?t\s+receive\b|\bnahi\s+mila\b|\bnahi\s+aali\b|\bmissing\s+parcel\b|\bmarked\s+delivered\b/i.test(
+  return /\bnot\s+received\b|\bdid\s+not\s+receive\b|\bdidn['â]?t\s+receive\b|\bnahi\s+mila\b|\bnahi\s+aali\b|\bmissing\s+parcel\b|\bmarked\s+delivered\b/i.test(
     String(text || "")
   );
 }
@@ -1282,7 +1282,7 @@ function cleanChatMarkdown(text = "") {
     .replace(/\*\*(.*?)\*\*/g, "$1")
     .replace(/__(.*?)__/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/^\s*\*\s+/gm, "• ");
+    .replace(/^\s*\*\s+/gm, "â¢ ");
 }
 
 function getInitials(name = "Dish") {
@@ -1720,7 +1720,7 @@ function LiveOrderTracker({
     liveOrder.status === "DELIVERED"
       ? "Delivered"
       : liveOrder.status === "OUT_FOR_DELIVERY"
-      ? "Arriving · 5 mins"
+      ? "Arriving Â· 5 mins"
       : `${Math.max(6, Math.round(baseEta * (1 - stepIndex * 0.22)))} mins`;
 
   const statusHeadline =
@@ -1731,9 +1731,9 @@ function LiveOrderTracker({
       : liveOrder.status === "PREPARING"
       ? "Chef is preparing your meal"
       : liveOrder.status === "OUT_FOR_DELIVERY"
-      ? "Order ready & out for delivery — share OTP"
+      ? "Order ready & out for delivery â share OTP"
       : liveOrder.status === "DELIVERED"
-      ? "OTP verified — Order delivered safely"
+      ? "OTP verified â Order delivered safely"
       : `Order status: ${liveOrder.status}`;
 
   useEffect(() => {
@@ -1832,7 +1832,7 @@ function LiveOrderTracker({
         <div>
           <div style={{ fontSize: 13, fontWeight: 700 }}>{statusHeadline}</div>
           <div style={{ fontSize: 11, opacity: 0.92 }}>
-            Order {liveOrder.orderId} · {liveOrder.restaurantName || "Twiggy Kitchen"} ({cityName})
+            Order {liveOrder.orderId} Â· {liveOrder.restaurantName || "Twiggy Kitchen"} ({cityName})
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -1895,8 +1895,8 @@ function LiveOrderTracker({
         >
           <span>
             {smsIsSent
-              ? `SMS sent to ${smsAlert.to}: Order ready & out for delivery · OTP ${displayOtp}`
-              : `${smsAlert?.to || customerPhone || "Phone"}: Ready & Out for Delivery · OTP ${displayOtp}${
+              ? `SMS sent to ${smsAlert.to}: Order ready & out for delivery Â· OTP ${displayOtp}`
+              : `${smsAlert?.to || customerPhone || "Phone"}: Ready & Out for Delivery Â· OTP ${displayOtp}${
                   smsAlert?.reason ? ` (${smsAlert.reason})` : ""
                 }`}
           </span>
@@ -1975,11 +1975,11 @@ function LiveOrderTracker({
               </div>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#182032" }}>
-                  {rider.name} · {rider.rating} ★ ·{" "}
+                  {rider.name} Â· {rider.rating} â Â·{" "}
                   <span style={{ color: "#d92d20", fontWeight: 700 }}>{distanceLabel}</span>
                 </div>
                 <div style={{ fontSize: 11, color: "#5d677e" }}>
-                  Bike: {rider.vehicle} · {rider.phone}
+                  Bike: {rider.vehicle} Â· {rider.phone}
                 </div>
               </div>
             </div>
@@ -2284,7 +2284,7 @@ function LiveOrderTracker({
                   fontWeight: 600
                 }}
               >
-                Claim {disputeTicket.ticketId} logged ({disputeTicket.resolution}) — GPS drop-off
+                Claim {disputeTicket.ticketId} logged ({disputeTicket.resolution}) â GPS drop-off
                 verified &amp; escalated to support.
               </div>
             )}
@@ -2514,9 +2514,9 @@ function ThemeToggle({ theme, onClick }) {
 }
 
 const AUTH_SPOTLIGHT_DISHES = [
-  { id: "kolhapuri", name: "Kolhapuri", caption: "Kolhapuri Special · Spicy & Rich", image: "/imag/kolhapure-Special.jpg" },
-  { id: "chicken", name: "Chicken", caption: "Chicken Masala · Fresh & Smoky", image: "/imag/chicken-combo.avif" },
-  { id: "sweets", name: "Sweets", caption: "Classic Sweets · Warm & Festive", image: "/imag/jilebi.jpg" }
+  { id: "kolhapuri", name: "Kolhapuri", caption: "Kolhapuri Special Â· Spicy & Rich", image: "/imag/kolhapure-Special.jpg" },
+  { id: "chicken", name: "Chicken", caption: "Chicken Masala Â· Fresh & Smoky", image: "/imag/chicken-combo.avif" },
+  { id: "sweets", name: "Sweets", caption: "Classic Sweets Â· Warm & Festive", image: "/imag/jilebi.jpg" }
 ];
 
 function AuthSpotlight({ activeIndex, onSelect, onPause }) {
@@ -2535,6 +2535,7 @@ function AuthSpotlight({ activeIndex, onSelect, onPause }) {
       <div className="auth-spotlight-dots" aria-label="Dish spotlight">
         {AUTH_SPOTLIGHT_DISHES.map((dish, index) => <button type="button" key={dish.id} className={index === activeIndex ? "active" : ""} onClick={() => onSelect(index)} aria-label={dish.name}>{dish.name}</button>)}
       </div>
+      <div className="auth-trust-strip">4.9/5 Rating · 8 MCP Tools · Real-Time MongoDB Cart</div>
     </div>
   );
 }
@@ -2585,8 +2586,8 @@ export default function App() {
     city: "Navi Mumbai",
     address: "Kopar Khairane, Navi Mumbai",
     diet: "veg",
-    allergens: "peanuts",
-    budget: 300
+    allergens: "",
+    budget: ""
   });
 
   const [cityInput, setCityInput] = useState("Navi Mumbai");
@@ -3316,7 +3317,7 @@ export default function App() {
           { role: "user", content: text, traces: [] },
           {
             role: "assistant",
-            content: "I couldn’t find a recent order to attach to this inquiry. Open Previous Orders and try again.",
+            content: "I couldnât find a recent order to attach to this inquiry. Open Previous Orders and try again.",
             traces: []
           }
         ]);
@@ -3337,7 +3338,7 @@ export default function App() {
         { role: "user", content: text, traces: [] },
         {
           role: "assistant",
-          content: `I’m sorry your order was marked delivered but didn’t reach you. Order ${orderId} was assigned to ${rider.name} (${rider.phone}). Support ticket ${ticketId} is open. Choose a resolution below.`,
+          content: `Iâm sorry your order was marked delivered but didnât reach you. Order ${orderId} was assigned to ${rider.name} (${rider.phone}). Support ticket ${ticketId} is open. Choose a resolution below.`,
           traces: [],
           supportInquiry
         }
@@ -3610,7 +3611,7 @@ export default function App() {
     return (
       <main className="landing-page">
         <nav className="landing-nav">
-          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home"><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></button><span className="landing-location">⌖ Navi Mumbai, MH</span></div>
+          <div className="landing-nav-left"><button className="landing-brand" onClick={() => { setAuthView(null); scrollLandingTo("home"); }} aria-label="Twiggy Genie home"><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></button><span className="landing-location">â Navi Mumbai, MH</span></div>
           <div className="landing-nav-links">
             <button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button>
           </div>
@@ -3623,37 +3624,37 @@ export default function App() {
 
         <section className="landing-hero" id="home">
           <div className="landing-hero-copy">
-            <span className="landing-badge">✨ Meet Your AI Food Genie</span>
+            <span className="landing-badge">â¨ Meet Your AI Food Genie</span>
             <h1>Order Smarter with AI &amp; <em>Diet Guardrails</em></h1>
             <p>Your personal food assistant finds the right dishes, respects your dietary needs, and brings every craving together in one easy cart.</p>
-            <div className="landing-hero-actions"><button className="landing-button landing-button-large" onClick={() => openAuth("signup")}>Start Ordering <span>→</span></button><button className="landing-outline-button" onClick={() => scrollLandingTo("menu-preview")}>Explore Menu</button></div>
-            <div className="landing-proof">★★★★★ &nbsp; 4.9/5 Rating · 20,000+ Navi Mumbai foodies</div>
+            <div className="landing-hero-actions"><button className="landing-button landing-button-large" onClick={() => openAuth("signup")}>Start Ordering <span>â</span></button><button className="landing-outline-button" onClick={() => scrollLandingTo("menu-preview")}>Explore Menu</button></div>
+            <div className="landing-proof">âââââ &nbsp; 4.9/5 Rating Â· 20,000+ Navi Mumbai foodies</div>
           </div>
           <div className="landing-preview-wrap">
             <div className="landing-preview-card">
-              <div className="landing-assistant-head"><div className="landing-assistant-identity"><span className="landing-genie-icon">✦</span><div><strong>Genie Assistant</strong><small><i /> Active</small></div></div><span className="landing-mcp-pill">MCP Tool: Search &amp; Filter</span></div>
-              <div className="landing-prompt">Find something spicy and vegetarian under ₹200 🌶️</div>
-              <div className="landing-reply">On it! Here are a couple of tasty picks that fit. 🌿</div>
+              <div className="landing-assistant-head"><div className="landing-assistant-identity"><span className="landing-genie-icon">â¦</span><div><strong>Genie Assistant</strong><small><i /> Active</small></div></div><span className="landing-mcp-pill">MCP Tool: Search &amp; Filter</span></div>
+              <div className="landing-prompt">Find something spicy and vegetarian under â¹200 ð¶ï¸</div>
+              <div className="landing-reply">On it! Here are a couple of tasty picks that fit. ð¿</div>
               <div className="landing-preview-label">A couple of picks for you</div>
-              <div className="landing-mini-dishes">{landingDishes.slice(0, 2).map((dish, index) => <div className="landing-mini-dish" key={dish.dishId}><img src={dish.photo} alt={dish.name} /><div><strong>{index === 1 ? "Veg Pulav" : dish.name}</strong><small>Veg · Ready in {dish.etaMinutes} min</small></div>{dish.discountPercent > 0 && <span className="landing-mini-off">15% OFF</span>}<button onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></div>)}</div>
-              <div className="landing-assistant-foot">✓ Diet preferences checked <span>Multi-hotel menu</span></div>
-              <button className="landing-ask-bar" onClick={() => openAuth("login")}><span>Ask Genie... or press mic</span><b>⌕</b><b>🎙</b></button>
-            </div><div className="landing-float-note">🥗 Your preferences, respected</div>
+              <div className="landing-mini-dishes">{landingDishes.slice(0, 2).map((dish, index) => <div className="landing-mini-dish" key={dish.dishId}><img src={dish.photo} alt={dish.name} /><div><strong>{index === 1 ? "Veg Pulav" : dish.name}</strong><small>Veg Â· Ready in {dish.etaMinutes} min</small></div>{dish.discountPercent > 0 && <span className="landing-mini-off">15% OFF</span>}<button onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button></div>)}</div>
+              <div className="landing-assistant-foot">â Diet preferences checked <span>Multi-hotel menu</span></div>
+              <button className="landing-ask-bar" onClick={() => openAuth("login")}><span>Ask Genie... or press mic</span><b>â</b><b>ð</b></button>
+            </div><div className="landing-float-note">ð¥ Your preferences, respected</div>
           </div>
         </section>
 
         <section className="landing-section landing-features" id="features"><div className="landing-section-heading"><span>MADE FOR THE WAY YOU EAT</span><h2>Powered by AI, Governed by Your Rules</h2><p>Helpful recommendations with your preferences built in at every step.</p></div><div className="landing-feature-grid">
           {[
-            { icon: "◉", title: "Diet & Allergy Guardrails", summary: "Filters by profile, allergies, and budget.", details: ["veg · jain · eggetarian · nonveg", "Veg/Jain: confirm Non-Veg with Yes, Add or Cancel"] },
-            { icon: "♩", title: "Voice Mic Search", summary: "Speak cravings straight into the chat bar.", details: ["Auto-cleans: nonveg · sweets", "Keywords: misal pav · pav bhaji · biryani"] },
-            { icon: "▣", title: "Multi-Hotel Live Cart", summary: "Combine nearby kitchens in one cart.", details: ["Coupons: GENIE50 · NAVI100 · FREEDEL", "Previous Orders supports quick reorders"] },
-            { icon: "⌁", title: "Live SVG Order Tracking", summary: "Follow delivery through handoff.", details: ["SSE: PLACED → DELIVERED · route map · 4-digit OTP", "Rider contact at OUT_FOR_DELIVERY · Order Not Received ticket"] }
+            { icon: "â", title: "Diet & Allergy Guardrails", summary: "Filters by profile, allergies, and budget.", details: ["veg Â· jain Â· eggetarian Â· nonveg", "Veg/Jain: confirm Non-Veg with Yes, Add or Cancel"] },
+            { icon: "â©", title: "Voice Mic Search", summary: "Speak cravings straight into the chat bar.", details: ["Auto-cleans: nonveg Â· sweets", "Keywords: misal pav Â· pav bhaji Â· biryani"] },
+            { icon: "â£", title: "Multi-Hotel Live Cart", summary: "Combine nearby kitchens in one cart.", details: ["Coupons: GENIE50 Â· NAVI100 Â· FREEDEL", "Previous Orders supports quick reorders"] },
+            { icon: "â", title: "Live SVG Order Tracking", summary: "Follow delivery through handoff.", details: ["SSE: PLACED â DELIVERED Â· route map Â· 4-digit OTP", "Rider contact at OUT_FOR_DELIVERY Â· Order Not Received ticket"] }
           ].map(({ icon, title, summary, details }) => <article className="landing-feature-card tg-reveal" key={title}><span className="landing-feature-icon">{icon}</span><h3>{title}</h3><p>{summary}</p><ul>{details.map((detail) => <li key={detail}>{detail}</li>)}</ul></article>)}
         </div></section>
 
-        <section className="landing-section landing-steps-section" id="how-it-works"><div className="landing-section-heading"><span>GOOD FOOD, A FEW TAPS AWAY</span><h2>How It Works in 4 Simple Steps</h2><p>From “what should I eat?” to “it’s here!”</p></div><div className="landing-steps-grid">
+        <section className="landing-section landing-steps-section" id="how-it-works"><div className="landing-section-heading"><span>GOOD FOOD, A FEW TAPS AWAY</span><h2>How It Works in 4 Simple Steps</h2><p>From âwhat should I eat?â to âitâs here!â</p></div><div className="landing-steps-grid">
           {[
-            ["01", "Chat or Speak", "Type or say “veg biryani under ₹350” or “sweets” in Genie Assistant.", "MCP: search_restaurants"],
+            ["01", "Chat or Speak", "Type or say âveg biryani under â¹350â or âsweetsâ in Genie Assistant.", "MCP: search_restaurants"],
             ["02", "Guardrail Check", "Diet, allergies, and budget shape the menu: Veg Pulav for veg/Jain; Chicken, Mutton, and Egg Biryani for nonveg.", "MCP: get_menu"],
             ["03", "Multi-Hotel Cart", "Add dishes at discounted prices, apply a promo, and preview the bill before confirming.", "MCP: preview_order"],
             ["04", "Live OTP Tracking", "Watch the SVG route update, verify with a 4-digit OTP, or request rider contact on the way.", "MCP: track_order"]
@@ -3661,7 +3662,7 @@ export default function App() {
         </div></section>
 
         <section className="landing-section landing-menu-section" id="menu-preview">
-          <div className="landing-section-heading"><span>A TASTE OF WHAT’S NEARBY</span><h2>Menu Preview — Popular Near You</h2><p>Local favorites, ready when you are.</p></div>
+          <div className="landing-section-heading"><span>A TASTE OF WHATâS NEARBY</span><h2>Menu Preview â Popular Near You</h2><p>Local favorites, ready when you are.</p></div>
           <div
             className="landing-menu-carousel"
             onMouseEnter={() => setIsMenuPaused(true)}
@@ -3678,15 +3679,15 @@ export default function App() {
               >
                 {landingDishes.map((dish) => <article className="landing-menu-card tg-reveal" key={dish.dishId}>
                   <div className="landing-menu-photo"><img src={dish.photo} alt={dish.name} />{dish.discountPercent > 0 && <span className="landing-discount">{dish.discountPercent}% OFF</span>}</div>
-                  <div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.restaurantName || "Navi Mumbai Kitchen"} · {dish.location}</p></div><div className="landing-price">₹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>₹{dish.price}</del>}</div></div>
+                  <div className="landing-menu-info"><div><h3>{dish.name}</h3><p>{dish.restaurantName || "Navi Mumbai Kitchen"} Â· {dish.location}</p></div><div className="landing-price">â¹{getDiscountedPrice(dish.price, dish.discountPercent)}{dish.discountPercent > 0 && <del>â¹{dish.price}</del>}</div></div>
                   <div className="landing-menu-tags"><span>{dish.diet === "veg" ? "Veg" : dish.diet === "eggetarian" ? "Eggetarian" : "Non-Veg"}</span><span>{dish.spiceLevel === "spicy" ? "Spicy" : dish.spiceLevel === "medium" ? "Medium" : "Mild"}</span><span>~{dish.etaMinutes} min</span></div>
                   <button className="landing-add-button" onClick={() => { setPendingCartDish(dish); openAuth("login"); }}>+ Add</button>
                 </article>)}
               </div>
             </div>
             {isDesktopViewport && <>
-              <button className="landing-carousel-arrow landing-carousel-prev" aria-label="Previous menu items" onClick={() => setMenuSlideIndex((current) => current <= 0 ? landingMenuMaxIndex : current - 1)}>←</button>
-              <button className="landing-carousel-arrow landing-carousel-next" aria-label="Next menu items" onClick={() => setMenuSlideIndex((current) => current >= landingMenuMaxIndex ? 0 : current + 1)}>→</button>
+              <button className="landing-carousel-arrow landing-carousel-prev" aria-label="Previous menu items" onClick={() => setMenuSlideIndex((current) => current <= 0 ? landingMenuMaxIndex : current - 1)}>â</button>
+              <button className="landing-carousel-arrow landing-carousel-next" aria-label="Next menu items" onClick={() => setMenuSlideIndex((current) => current >= landingMenuMaxIndex ? 0 : current + 1)}>â</button>
             </>}
           </div>
           {!isDesktopViewport && <button className="landing-menu-toggle" onClick={() => setShowAllMobileMenu((current) => !current)}>{showAllMobileMenu ? "Show Less" : "See More Menu (Etc)"}</button>}
@@ -3696,8 +3697,8 @@ export default function App() {
           ["Pooja S.", "Vashi", "Strict veg filtering keeps fish and other Non-Veg dishes out of my results. When I search biryani, Veg Pulav is easy to spot.", "Ordered: Masala Veg Pulav"],
           ["Rehan M.", "Belapur", "I speak into the mic and get my craving into chat quickly. I can combine food from two outlets and apply GENIE50 in one Live Cart.", "Ordered: Chicken Biryani Handi"],
           ["Sneha K.", "Nerul", "The live order steps keep me up to date while the rider is on the way. I confirmed with the 4-digit OTP and could request rider contact at OUT_FOR_DELIVERY.", "Ordered: Special Misal Pav"]
-        ].map(([name, area, quote, orderTag]) => <article className="landing-review-card tg-reveal" key={name}><div className="landing-stars">★★★★★</div><p>{quote}</p><span className="landing-review-order">{orderTag}</span><strong>{name}</strong><small>{area}, Navi Mumbai</small></article>)}</div></section>
-        <footer className="landing-footer"><button className="landing-brand" onClick={() => scrollLandingTo("home")}><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></button><p>Your friendly AI food assistant, made for your table.</p><div><button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button></div><div className="landing-footer-auth"><button onClick={() => openAuth("login")}>Log In</button><button onClick={() => openAuth("signup")}>Sign Up</button></div><small>© 2025 Twiggy Genie · Made with care in Navi Mumbai</small></footer>
+        ].map(([name, area, quote, orderTag]) => <article className="landing-review-card tg-reveal" key={name}><div className="landing-stars">âââââ</div><p>{quote}</p><span className="landing-review-order">{orderTag}</span><strong>{name}</strong><small>{area}, Navi Mumbai</small></article>)}</div></section>
+        <footer className="landing-footer"><button className="landing-brand" onClick={() => scrollLandingTo("home")}><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></button><p>Your friendly AI food assistant, made for your table.</p><div><button onClick={() => scrollLandingTo("features")}>Features</button><button onClick={() => scrollLandingTo("how-it-works")}>How It Works</button><button onClick={() => scrollLandingTo("menu-preview")}>Menu Preview</button><button onClick={() => scrollLandingTo("testimonials")}>Testimonials</button></div><div className="landing-footer-auth"><button onClick={() => openAuth("login")}>Log In</button><button onClick={() => openAuth("signup")}>Sign Up</button></div><small>Â© 2025 Twiggy Genie Â· Made with care in Navi Mumbai</small></footer>
       </main>
     );
   }
@@ -3706,10 +3707,10 @@ export default function App() {
     return (
       <div className="auth-shell">
         <div className="auth-layout">
-          <div className="auth-topbar"><button type="button" className="auth-back-home" onClick={() => setAuthView(null)}>? Back to Home</button><h1 className="brand-title brand-wordmark"><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></h1><ThemeToggle theme={theme} onClick={toggleTheme} /></div>
+          <div className="auth-topbar"><button type="button" className="auth-back-home" onClick={() => setAuthView(null)}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>Back to Home</button><h1 className="brand-title brand-wordmark"><span className="tg-brand-lockup">twiggy genie<GenieLampIcon /></span></h1><ThemeToggle theme={theme} onClick={toggleTheme} /></div>
           <div className="auth-card auth-split-card">
             <section className="auth-showcase">
-              <div className="auth-showcase-copy"><span className="auth-showcase-eyebrow">YOUR FOOD, YOUR WAY</span><h2>Order Smarter with AI Food Genie</h2><ul><li>Diet &amp; Allergy Guardrails</li><li>Multi-Hotel Live Cart</li><li>Live OTP Tracking</li></ul></div>
+              <div className="auth-showcase-copy"><span className="auth-showcase-eyebrow">YOUR FOOD, YOUR WAY</span><h2>Order Smarter with AI Food Genie</h2><p className="auth-showcase-subtitle">Built for Navi Mumbai foodies  chat or speak in English, Hinglish, or Marathi-style food names with live guardrails.</p><ul className="auth-showcase-features"><li><span className="auth-feature-icon" aria-hidden="true">?</span><div><strong>Diet &amp; Allergy Guardrails</strong><small>Strict veg, jain, eggetarian, and nonveg filtering. Veg/Jain profiles confirm Non-Veg with Yes, Add or Cancel.</small></div></li><li><span className="auth-feature-icon" aria-hidden="true">?</span><div><strong>Profile-Aware Biryani &amp; Voice Mic</strong><small>Live speech-to-text typing; Veg Pulav for veg/jain and Chicken, Mutton &amp; Egg Biryani for nonveg.</small></div></li><li><span className="auth-feature-icon" aria-hidden="true">?</span><div><strong>Multi-Hotel Cart &amp; Coupons</strong><small>Combine Vashi, Nerul, Belapur &amp; Kopar Khairane dishes with discounts and GENIE50, NAVI100, FREEDEL.</small></div></li><li><span className="auth-feature-icon" aria-hidden="true">?</span><div><strong>Live SSE &amp; OTP Tracking</strong><small>Track PLACED to DELIVERED on the SVG map, verify with your 4-digit OTP, and request rider contact at OUT_FOR_DELIVERY.</small></div></li></ul></div>
               <div className="auth-desktop-spotlight"><AuthSpotlight activeIndex={spotlightIndex} onSelect={setSpotlightIndex} onPause={setSpotlightPaused} /></div>
             </section>
             <section className="auth-form-panel">
@@ -3729,7 +3730,7 @@ export default function App() {
                   <div className="location-row"><input placeholder="City (type manually or click Find Me)" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })}/><button type="button" className="find-me-btn" disabled={locating} onClick={() => handleFindMe("auth")}>{locating ? "Finding..." : "Find Me"}</button></div>
                   <input placeholder="Delivery Address (manual or auto-filled)" value={authForm.address} onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}/>
                   <div className="auth-diet-field"><span>Diet Profile</span><div className="auth-diet-pills">{[{ value: "veg", label: "Veg", color: "#22a05a" }, { value: "jain", label: "Jain", color: "#22a05a" }, { value: "eggetarian", label: "Eggetarian", color: "#d99a18" }, { value: "nonveg", label: "Non-Veg", color: "#dc3944" }].map((diet) => <button type="button" key={diet.value} className={authForm.diet === diet.value ? "selected" : ""} onClick={() => setAuthForm({ ...authForm, diet: diet.value })}><i style={{ background: diet.color }} />{diet.label}</button>)}</div></div>
-                  <input placeholder="Allergens (comma separated, e.g. peanuts, dairy)" value={authForm.allergens} onChange={(e) => setAuthForm({ ...authForm, allergens: e.target.value })}/><input type="number" placeholder="Default Budget (?)" value={authForm.budget} onChange={(e) => setAuthForm({ ...authForm, budget: e.target.value })}/>
+                  <label className="auth-labeled-field"><span>Allergies (optional)</span><input placeholder="e.g. peanuts" value={authForm.allergens} onChange={(e) => setAuthForm({ ...authForm, allergens: e.target.value })}/></label><label className="auth-labeled-field"><span>Default Budget (?)</span><input type="number" placeholder="e.g. 300" value={authForm.budget} onChange={(e) => setAuthForm({ ...authForm, budget: e.target.value })}/></label>
                 </>}
                 {authError && <p className="error-text">{authError}</p>}
                 <button type="submit" className="primary-btn" disabled={authSubmitting}>{authSubmitting && <span className="auth-spinner" />}{authSubmitting ? (authMode === "signup" ? "Creating account..." : "Signing in...") : (authMode === "signup" ? "Create Account" : "Log In")}</button>
@@ -3753,7 +3754,7 @@ export default function App() {
             </strong>
             <div className="topbar-sub">
               <span>AI Food Assistant</span>
-              <span className="mcp-dot">● MCP Active</span>
+              <span className="mcp-dot">â MCP Active</span>
             </div>
           </div>
           <form className="location-pill-form hide-mobile" onSubmit={handleSaveManualLocation}>
@@ -3778,7 +3779,7 @@ export default function App() {
 
         <div className="topbar-right">
           <ThemeToggle theme={theme} onClick={toggleTheme} />
-          <span className="pill green">✓ {user.diet === "veg" ? "Veg Only" : user.diet}</span>
+          <span className="pill green">â {user.diet === "veg" ? "Veg Only" : user.diet}</span>
           <span className="pill amber hide-mobile">
             {noPeanuts
               ? "No Peanuts"
@@ -3793,7 +3794,7 @@ export default function App() {
               fontWeight: 700
             }}
           >
-            Budget: ₹{budgetLimit} Max
+            Budget: â¹{budgetLimit} Max
           </span>
           <span
             className="user-badge hide-mobile"
@@ -3914,7 +3915,7 @@ export default function App() {
                 }}
               >
                 <div style={{ fontSize: 12, fontWeight: 700, color: "#182032" }}>
-                  {hotel.name} · {hotel.rating} ★
+                  {hotel.name} Â· {hotel.rating} â
                 </div>
                 <div style={{ fontSize: 11, color: "#667085" }}>{hotel.cuisine}</div>
               </button>
@@ -3924,7 +3925,7 @@ export default function App() {
           <div className={`chat-scroll ${liveOrder ? "with-live-order" : ""}`}>
             {memory && (
               <div className="memory-banner">
-                <span>From your favorites — &ldquo;{memory.suggestionPrompt}&rdquo;</span>
+                <span>From your favorites â &ldquo;{memory.suggestionPrompt}&rdquo;</span>
                 <button
                   type="button"
                   className="secondary-btn"
@@ -3953,7 +3954,7 @@ export default function App() {
                           className={`trace-card ${trace.status === "blocked" ? "blocked" : ""}`}
                         >
                           <summary>
-                            {trace.status === "blocked" ? "!" : "✓"} {trace.tool}{" "}
+                            {trace.status === "blocked" ? "!" : "â"} {trace.tool}{" "}
                             <span className="trace-args">{JSON.stringify(trace.args)}</span>
                           </summary>
                           <pre>{JSON.stringify(trace.result, null, 2)}</pre>
@@ -4115,12 +4116,12 @@ export default function App() {
                                     {dish.name} ({formatSpiceLabel(dish.spiceLevel)})
                                   </strong>
                                   <div className="dish-meta">
-                                    <span className="dot-veg">● {dish.diet}</span>
+                                    <span className="dot-veg">â {dish.diet}</span>
                                     <span>{dish.etaMinutes || 25} min ETA</span>
                                   </div>
                                   <div className="dish-card-footer">
                                     <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                                      <strong className="dish-price">₹{offerPrice}</strong>
+                                      <strong className="dish-price">â¹{offerPrice}</strong>
                                       {discountPct > 0 && (
                                         <span
                                           style={{
@@ -4129,7 +4130,7 @@ export default function App() {
                                             textDecoration: "line-through"
                                           }}
                                         >
-                                          ₹{dish.price}
+                                          â¹{dish.price}
                                         </span>
                                       )}
                                     </div>
@@ -4142,7 +4143,7 @@ export default function App() {
                                       {addingDishId === dish.dishId
                                         ? "..."
                                         : isAdded
-                                        ? "✓ Added"
+                                        ? "â Added"
                                         : "+ Add"}
                                     </button>
                                   </div>
@@ -4160,7 +4161,7 @@ export default function App() {
                               disabled={sending}
                               onClick={() => sendChatMessage("Preview my order")}
                             >
-                              Yes, preview order (₹{finalPayable})
+                              Yes, preview order (â¹{finalPayable})
                             </button>
                           )}
                           <button
@@ -4242,7 +4243,7 @@ export default function App() {
             </button>
             <input
               ref={chatInputRef}
-              placeholder={`Order something spicy under ₹${budgetLimit} that arrives in 30 minutes...`}
+              placeholder={`Order something spicy under â¹${budgetLimit} that arrives in 30 minutes...`}
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
@@ -4263,7 +4264,7 @@ export default function App() {
               <strong>Live Cart</strong>
               <div className="muted" style={{ fontSize: 12 }}>
                 {cart.restaurantName
-                  ? `${cart.restaurantName} (${cityInput}) · ${cart.restaurantRating || 4.6} ★ · ${cart.etaMinutes} mins ETA`
+                  ? `${cart.restaurantName} (${cityInput}) Â· ${cart.restaurantRating || 4.6} â Â· ${cart.etaMinutes} mins ETA`
                   : "Start a chat to add items"}
               </div>
             </div>
@@ -4339,7 +4340,7 @@ export default function App() {
                       {orderHistory.map((ord) => {
                     const orderedItemsText =
                       Array.isArray(ord.items) && ord.items.length > 0
-                        ? ord.items.map((it) => `${it.name} × ${it.quantity || 1}`).join(", ")
+                        ? ord.items.map((it) => `${it.name} Ã ${it.quantity || 1}`).join(", ")
                         : ord.restaurantName || "Food Order";
                     return (
                       <div
@@ -4364,10 +4365,10 @@ export default function App() {
                             <strong>Order ID:</strong> {ord.orderId}
                           </div>
                           <div style={{ fontSize: 11, color: "#157347" }}>
-                            <strong>Bill:</strong> ₹{Number(ord.totalAmount || 0).toFixed(2)}
+                            <strong>Bill:</strong> â¹{Number(ord.totalAmount || 0).toFixed(2)}
                           </div>
                           <div className="muted" style={{ fontSize: 11 }}>
-                            <strong>Date:</strong> {formatOrderDate(ord.createdAt)} · {ord.status}
+                            <strong>Date:</strong> {formatOrderDate(ord.createdAt)} Â· {ord.status}
                           </div>
                         </div>
                         <button
@@ -4435,15 +4436,15 @@ export default function App() {
                           <div>
                             <strong>{item.name}</strong>
                             <div className="muted" style={{ fontSize: 12 }}>
-                              {formatSpiceLabel(item.spiceLevel)} · 100% {item.diet}
-                              {noPeanuts ? " · Peanut-Free" : ""}
+                              {formatSpiceLabel(item.spiceLevel)} Â· 100% {item.diet}
+                              {noPeanuts ? " Â· Peanut-Free" : ""}
                             </div>
                             <div className="qty-stepper">
                               <button
                                 type="button"
                                 onClick={() => handleUpdateQuantity(item.dishId, item.quantity - 1)}
                               >
-                                −
+                                â
                               </button>
                               <span>{item.quantity}</span>
                               <button
@@ -4501,36 +4502,36 @@ export default function App() {
                     <div className="summary-box">
                       <div className="summary-row">
                         <span>Item Total</span>
-                        <span>₹{Number(cart.itemTotal || 0).toFixed(2)}</span>
+                        <span>â¹{Number(cart.itemTotal || 0).toFixed(2)}</span>
                       </div>
                       <div className="summary-row">
                         <span>Delivery Partner Fee</span>
-                        <span>₹{Number(cart.deliveryFee || 0).toFixed(2)}</span>
+                        <span>â¹{Number(cart.deliveryFee || 0).toFixed(2)}</span>
                       </div>
                       <div className="summary-row">
                         <span>Taxes &amp; GST</span>
-                        <span>₹{Number(cart.taxes || 0).toFixed(2)}</span>
+                        <span>â¹{Number(cart.taxes || 0).toFixed(2)}</span>
                       </div>
                       {appliedCoupon && (
                         <div className="summary-row" style={{ color: "#157347", fontWeight: 700 }}>
                           <span>Coupon ({appliedCoupon.code})</span>
-                          <span>−₹{couponDiscount.toFixed(2)}</span>
+                          <span>ââ¹{couponDiscount.toFixed(2)}</span>
                         </div>
                       )}
                       <div className="summary-row total-row">
                         <strong>Total</strong>
                         <div className="total-right">
                           {finalPayable <= budgetLimit && (
-                            <span className="pill green">✓ Under ₹{budgetLimit} Budget</span>
+                            <span className="pill green">â Under â¹{budgetLimit} Budget</span>
                           )}
-                          <strong>₹{finalPayable.toFixed(2)}</strong>
+                          <strong>â¹{finalPayable.toFixed(2)}</strong>
                         </div>
                       </div>
                     </div>
 
                     {finalPayable > 2000 && (
                       <span className="pill amber">
-                        Above ₹2,000 — requires second confirmation
+                        Above â¹2,000 â requires second confirmation
                       </span>
                     )}
 
@@ -4540,7 +4541,7 @@ export default function App() {
                       disabled={sending}
                       onClick={() => sendChatMessage("Preview my order")}
                     >
-                      Preview Order (₹{finalPayable})
+                      Preview Order (â¹{finalPayable})
                     </button>
                   </>
                 )}
@@ -4563,7 +4564,7 @@ export default function App() {
           className={`mobile-nav-btn ${mobileTab === "cart" ? "active" : ""}`}
           onClick={() => setMobileTab("cart")}
         >
-          Cart ({cartItemCount} · ₹{finalPayable || 0})
+          Cart ({cartItemCount} Â· â¹{finalPayable || 0})
         </button>
       </nav>
     </>
