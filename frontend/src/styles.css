@@ -1844,14 +1844,14 @@ html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; b
   .tg-back-label-desktop { display: none !important; }
   .tg-back-label-mobile { display: inline !important; }
   .tg-auth-topbar {
+    position: relative !important;
     display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
     width: 100% !important;
-    padding: 6px 10px !important;
+    min-height: 60px !important;
+    padding: 6px 48px 6px 4px !important;
     box-sizing: border-box !important;
   }
   .tg-auth-topbar > * {
@@ -1861,11 +1861,31 @@ html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; b
     margin: 0 !important;
     white-space: nowrap !important;
   }
-  .tg-auth-topbar > .brand-title { font-size: 17px !important; }
+  .tg-auth-topbar > .auth-back-home {
+    align-self: flex-start !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+  .tg-auth-topbar > .brand-title {
+    align-self: flex-start !important;
+    margin: 0 !important;
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+  }
   .tg-auth-topbar > .tg-theme-toggle {
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
+    position: absolute !important;
+    right: 4px !important;
+    bottom: 6px !important;
+    top: auto !important;
+    margin: 0 !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
     padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 }
