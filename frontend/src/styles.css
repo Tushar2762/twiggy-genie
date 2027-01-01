@@ -1983,31 +1983,68 @@ html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; b
     margin-bottom: 9px !important;
   }
 }
-.tg-chat-payment-card { width: 100%; max-width: 460px; box-sizing: border-box; padding: 16px; overflow-x: hidden; margin-top: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface, #fff); color: var(--text); }
-.tg-payment-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.tg-payment-total { flex: 0 0 auto; padding: 7px 10px; border-radius: 999px; background: rgba(238,100,51,.12); color: var(--brand-text, #b63d1c); font-weight: 750; }
-.tg-payment-lines { display: grid; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.tg-chat-payment-card { width: 100%; max-width: 520px; box-sizing: border-box; padding: 0 14px 14px; overflow-x: hidden; margin-top: 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface, #fff); color: var(--text); }
+.tg-payment-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 -14px; padding: 12px 14px; border-radius: 12px 12px 0 0; background: linear-gradient(112deg, #1e1b4b 0%, #e65125 100%); color: #fff; }
+.tg-payment-brand { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15px; font-weight: 800; }
+.tg-savings-pill { padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.tg-payment-total { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; background: #fff; color: #1e1b4b; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.tg-payment-summary { padding: 9px 0 10px; color: var(--text-secondary); font-size: 12px; border-bottom: 1px solid var(--border); }
+.tg-payment-lines { display: grid; gap: 7px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .tg-payment-line, .tg-payment-meta { display: flex; justify-content: space-between; gap: 12px; min-width: 0; font-size: 13px; }
 .tg-payment-line span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .tg-payment-meta { padding-top: 8px; color: var(--text-secondary); }
 .tg-coupon-line { color: #15803d; }
 .tg-payment-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.tg-payment-method, .tg-payment-confirm, .tg-payment-switch { min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--brand); border-radius: 10px; background: transparent; color: var(--brand-text, #b63d1c); font: inherit; font-weight: 700; cursor: pointer; }
-.tg-payment-online, .tg-payment-confirm { background: var(--brand, #ee6433); color: #fff; }
-.tg-inline-scanner { display: grid; justify-items: center; gap: 10px; margin-top: 16px; text-align: center; }
-.tg-qr-quiet { display: grid; place-items: center; width: max-content; padding: 12px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; }
-.tg-payment-qr { display: block; width: 176px; height: 176px; background: #ffffff; }
-.tg-inline-scanner > strong { font-size: 13px; }
-.tg-inline-scanner > span { font-size: 13px; color: var(--text-secondary); }
+.tg-payment-method { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 60px; padding: 10px 34px 10px 12px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: var(--surface, #fff); color: var(--text); text-align: left; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tg-payment-method svg { flex: 0 0 22px; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tg-payment-method.is-selected { border-color: #e65125; background: rgba(230, 81, 37, 0.08); color: #b83e1c; }
+.tg-payment-method i { position: absolute; top: 7px; right: 7px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: #e65125; color: #fff; font-size: 12px; font-style: normal; }
+.tg-inline-scanner { display: grid; justify-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin-top: 16px; text-align: center; }
+.tg-scanner-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; font-size: 13px; }
+.tg-countdown { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; background: #fff7ed; color: #c2410c; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tg-qr-frame { position: relative; display: grid; place-items: center; padding: 11px; }
+.tg-qr-quiet { position: relative; display: grid; place-items: center; width: max-content; padding: 10px; overflow: hidden; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; }
+.tg-payment-qr { position: relative; z-index: 1; display: block; width: 168px; height: 168px; background: #ffffff; }
+.tg-qr-corner { position: absolute; z-index: 2; width: 17px; height: 17px; border-color: #e65125; border-style: solid; }
+.tg-qr-corner.top-left { top: 0; left: 0; border-width: 3px 0 0 3px; }
+.tg-qr-corner.top-right { top: 0; right: 0; border-width: 3px 3px 0 0; }
+.tg-qr-corner.bottom-left { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
+.tg-qr-corner.bottom-right { right: 0; bottom: 0; border-width: 0 3px 3px 0; }
+.tg-qr-scanline { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; height: 2px; background: rgba(230, 81, 37, .7); box-shadow: 0 0 8px rgba(230, 81, 37, .65); pointer-events: none; animation: tgScanLine 2.2s ease-in-out infinite; }
+@keyframes tgScanLine { from { transform: translateY(0); } to { transform: translateY(168px); } }
+.tg-upi-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; width: 100%; }
+.tg-upi-apps a { display: grid; place-items: center; min-height: 36px; border: 1px solid var(--border); border-radius: 9px; color: var(--text); text-decoration: none; font-size: 12px; font-weight: 700; }
+.tg-inline-scanner > strong, .tg-inline-scanner > span { font-size: 12px; }
+.tg-inline-scanner > span { color: var(--text-secondary); }
 .tg-inline-scanner > input { width: 100%; min-height: 44px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface, #fff); color: var(--text); font: inherit; }
-.tg-payment-confirm, .tg-payment-switch { width: 100%; }
-.tg-payment-switch { border-color: transparent; font-weight: 600; }
+.tg-payment-confirm, .tg-payment-switch, .tg-qr-refresh { width: 100%; min-height: 46px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 10px; font: inherit; font-weight: 750; cursor: pointer; }
+.tg-payment-confirm { display: flex; align-items: center; justify-content: center; gap: 8px; background: #e65125; color: #fff; }
+.tg-payment-switch, .tg-qr-refresh { background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.tg-payment-spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: tgPaymentSpin .7s linear infinite; }
+@keyframes tgPaymentSpin { to { transform: rotate(360deg); } }
+.tg-payment-receipt { display: grid; gap: 4px; width: min(100%, 350px); box-sizing: border-box; margin-top: 8px; padding: 12px 14px; border: 1px solid #86efac; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 12px; overflow-wrap: anywhere; }
+.tg-receipt-status { justify-self: start; padding: 3px 8px; border-radius: 999px; background: #dcfce7; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+html[data-theme="dark"] .tg-payment-method.is-selected { background: rgba(230, 81, 37, 0.18); color: #ffb199; }
+html[data-theme="dark"] .tg-payment-receipt { border-color: #166534; background: #10291d; color: #bbf7d0; }
 @media (max-width: 768px) {
-  .tg-chat-payment-card { width: 100%; max-width: 100%; box-sizing: border-box; padding: 12px; overflow-x: hidden; }
-  .tg-payment-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .tg-inline-scanner > input { font-size: 16px; }
-  .tg-payment-qr { width: 156px; height: 156px; }
+  .tg-chat-payment-card { width: 100%; max-width: 100%; box-sizing: border-box; padding: 0 12px 12px; overflow-x: hidden; }
+  .tg-payment-heading { margin: 0 -12px; }
 }
 @media (max-width: 480px) {
   .tg-payment-actions { grid-template-columns: 1fr; gap: 8px; }
+  .tg-payment-method { min-height: 48px; }
+  .tg-payment-qr { width: 148px; height: 148px; }
+  @keyframes tgScanLine { from { transform: translateY(0); } to { transform: translateY(148px); } }
+  .tg-upi-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .tg-payment-heading { align-items: flex-start; }
+  .tg-payment-brand { font-size: 14px; }
+  .tg-payment-total { font-size: 12px; }
+  .tg-payment-summary { font-size: 11px; }
+  .tg-scanner-topline { align-items: flex-start; flex-direction: column; }
+  .tg-upi-apps a { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-qr-scanline, .tg-payment-spinner { animation: none; }
 }

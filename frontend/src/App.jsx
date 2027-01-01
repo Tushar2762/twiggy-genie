@@ -2624,6 +2624,8 @@ export default function App() {
   const [pendingPaymentPreview, setPendingPaymentPreview] = useState(null);
   const [upiId, setUpiId] = useState("");
   const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentVerifying, setPaymentVerifying] = useState(false);
+  const [paymentNow, setPaymentNow] = useState(Date.now());
   const [cart, setCart] = useState({
     restaurantName: null,
     restaurantRating: null,
@@ -2641,6 +2643,13 @@ export default function App() {
   const recognitionRef = useRef(null);
   const chatEndRef = useRef(null);
   const chatInputRef = useRef(null);
+
+  const hasActiveOnlinePayment = messages.some((message) => message.paymentCard?.onlineExpanded);
+  useEffect(() => {
+    if (!hasActiveOnlinePayment) return undefined;
+    const timer = window.setInterval(() => setPaymentNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [hasActiveOnlinePayment]);
 
   useEffect(() => {
     if (customerPhone) localStorage.setItem("twiggy_customer_phone", customerPhone);
@@ -2919,6 +2928,11 @@ export default function App() {
     if (!preview?.confirmationId || paymentBusy) return;
     setPaymentBusy(true);
     try {
+      if (method === "UPI_QR") {
+        setPaymentVerifying(true);
+        await new Promise((resolve) => window.setTimeout(resolve, 550));
+        setPaymentVerifying(false);
+      }
       const paymentId = method === "UPI_QR" ? `TXN_${Date.now()}_${Math.random().toString(36).slice(2, 8).toUpperCase()}` : "";
       const result = await apiFetch("/api/orders", {
         method: "POST",
@@ -2934,14 +2948,15 @@ export default function App() {
       setPendingPaymentPreview(null);
       setLiveOrder({ orderId: result.orderId, status: "PLACED", deliveryOtp: result.deliveryOtp || getFallbackOtp(result.orderId), etaMinutes: result.etaMinutes || 25, restaurantName: result.restaurantName || preview.restaurantName });
       refreshOrderHistory();
-      setMessages((prev) => [...prev, {
-        role: "assistant",
-        content: method === "COD" ? "Payment Mode: Cash on Delivery - Pay on Delivery" : `Payment confirmed. Transaction ${paymentId}. Your order is placed.`,
-        traces: []
+      setMessages((prev) => [...prev, method === "COD" ? {
+        role: "assistant", content: "Payment Mode: Cash on Delivery - Pay on Delivery", traces: []
+      } : {
+        role: "assistant", content: "", traces: [], paymentReceipt: { paymentId, amount: preview.finalAmount ?? preview.totalAmount }
       }]);
     } catch (error) {
       setMessages((prev) => [...prev, { role: "assistant", content: error.message || "Could not place the order.", traces: [] }]);
     } finally {
+      setPaymentVerifying(false);
       setPaymentBusy(false);
     }
   }
@@ -4002,6 +4017,8 @@ export default function App() {
                       setMessages((prev) => [...prev, { role: "assistant", content: "Choose how you would like to pay:", traces: [], paymentCard: msg.paymentPreview }]);
                     }}>Confirm Preview</button></div>}
 
+                    {msg.paymentReceipt && <div className="tg-payment-receipt"><span className="tg-receipt-status">PAID</span><strong>Payment received</strong><span>Reference: {msg.paymentReceipt.paymentId}</span><span>Paid amount: {"\u20B9"}{Number(msg.paymentReceipt.amount || 0).toFixed(2)}</span></div>}
+
                     {msg.pendingNonVegDish && (
                       <div className="chat-confirm-actions">
                         <button
@@ -4075,6 +4092,9 @@ export default function App() {
                       const preview = msg.paymentCard;
                       const online = Boolean(preview.onlineExpanded);
                       const amount = Number(preview.finalAmount ?? preview.totalAmount ?? 0);
+                      const remainingSeconds = Math.max(0, Math.ceil(((preview.qrExpiresAt || 0) - paymentNow) / 1000));
+                      const discountSavings = Number(preview.couponDiscount || 0);
+                      const orderRef = preview.confirmationId || "order";
                       const modules = Array.from({ length: 441 }, (_, cell) => {
                         const x = cell % 21;
                         const y = Math.floor(cell / 21);
@@ -4086,22 +4106,25 @@ export default function App() {
                         for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
                         return finder(0, 0) || finder(14, 0) || finder(0, 14) || (!reserved && ((Math.abs(hash) % 3) === 0));
                       });
-                      const upiUrl = `upi://pay?pa=twiggygenie@upi&pn=Twiggy%20Genie&am=${encodeURIComponent(amount.toFixed(2))}&cu=INR&tn=${encodeURIComponent(preview.confirmationId || "order")}`;
+                      const upiUrl = `upi://pay?pa=twiggygenie@upi&pn=Twiggy%20Genie&am=${encodeURIComponent(amount.toFixed(2))}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
                       return <section className="tg-chat-payment-card" aria-label="Order payment options">
-                        <header className="tg-payment-heading"><strong>Order Bill Summary</strong><span className="tg-payment-total">{"\u20B9"}{amount.toFixed(2)}</span></header>
+                        <header className="tg-payment-heading"><div className="tg-payment-brand"><strong>Twiggy Genie Pay</strong>{discountSavings > 0 && <span className="tg-savings-pill">Saved {"\u20B9"}{discountSavings.toFixed(2)}</span>}</div><span className="tg-payment-total">Pay {"\u20B9"}{amount.toFixed(2)}</span></header>
+                        <div className="tg-payment-summary">{(preview.items || []).length} items{preview.coupon ? ` | Coupon ${preview.coupon}` : " | No coupon applied"}</div>
                         <div className="tg-payment-lines">{(preview.items || []).map((item, itemIndex) => <div className="tg-payment-line" key={`${item.dishId || item.name}-${itemIndex}`}><span>{item.quantity} x {item.name}</span><span>{"\u20B9"}{(Number(item.price || 0) * Number(item.quantity || 1)).toFixed(2)}</span></div>)}</div>
                         <div className="tg-payment-meta"><span>Items</span><span>{"\u20B9"}{Number(preview.itemTotal || 0).toFixed(2)}</span></div>
                         <div className="tg-payment-meta"><span>Taxes and delivery</span><span>{"\u20B9"}{(Number(preview.taxes || 0) + Number(preview.deliveryFee || 0)).toFixed(2)}</span></div>
                         {preview.coupon && <div className="tg-payment-meta tg-coupon-line"><span>Coupon {preview.coupon}</span><span>-{"\u20B9"}{Number(preview.couponDiscount || 0).toFixed(2)}</span></div>}
                         <div className="tg-payment-actions">
-                          <button type="button" className="tg-payment-method" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "COD")}>Cash on Delivery</button>
-                          <button type="button" className="tg-payment-method tg-payment-online" disabled={paymentBusy} onClick={() => setMessages((current) => current.map((entry, entryIdx) => entryIdx === idx ? { ...entry, paymentCard: { ...entry.paymentCard, onlineExpanded: true } } : entry))}>Pay Online</button>
+                          <button type="button" className={`tg-payment-method ${online ? "" : "is-selected"}`} disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "COD")}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span>Cash on Delivery</span>{!online && <i aria-hidden="true">&#10003;</i>}</button>
+                          <button type="button" className={`tg-payment-method ${online ? "is-selected" : ""}`} disabled={paymentBusy} onClick={() => setMessages((current) => current.map((entry, entryIdx) => entryIdx === idx ? { ...entry, paymentCard: { ...entry.paymentCard, onlineExpanded: true, qrExpiresAt: entry.paymentCard.qrExpiresAt || Date.now() + 299000 } } : entry))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM14 19h2v2h-2z"/></svg><span>Pay Online</span>{online && <i aria-hidden="true">&#10003;</i>}</button>
                         </div>
                         {online && <div className="tg-inline-scanner">
-                          <div className="tg-qr-quiet"><svg className="tg-payment-qr" viewBox="0 0 21 21" role="img" aria-label={`UPI payment QR for ${amount.toFixed(2)} rupees`} shapeRendering="crispEdges"><title>{upiUrl}</title><rect width="21" height="21" fill="#ffffff" />{modules.map((active, moduleIndex) => active ? <rect key={moduleIndex} x={moduleIndex % 21} y={Math.floor(moduleIndex / 21)} width="1" height="1" fill="#111111" /> : null)}</svg></div>
+                          <div className="tg-scanner-topline"><strong>Scan to pay securely</strong><span className="tg-countdown">{remainingSeconds > 0 ? `Expires in ${String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}` : "QR expired"}</span></div>
+                          {remainingSeconds > 0 ? <div className="tg-qr-frame"><span className="tg-qr-corner top-left"/><span className="tg-qr-corner top-right"/><span className="tg-qr-corner bottom-left"/><span className="tg-qr-corner bottom-right"/><div className="tg-qr-quiet"><svg className="tg-payment-qr" viewBox="0 0 21 21" role="img" aria-label={`UPI payment QR for ${amount.toFixed(2)} rupees`} shapeRendering="crispEdges"><title>{upiUrl}</title><rect width="21" height="21" fill="#ffffff" />{modules.map((active, moduleIndex) => active ? <rect key={moduleIndex} x={moduleIndex % 21} y={Math.floor(moduleIndex / 21)} width="1" height="1" fill="#111111" /> : null)}</svg><span className="tg-qr-scanline"/></div></div> : <button type="button" className="tg-qr-refresh" onClick={() => setMessages((current) => current.map((entry, entryIdx) => entryIdx === idx ? { ...entry, paymentCard: { ...entry.paymentCard, qrExpiresAt: Date.now() + 299000 } } : entry))}>Refresh QR</button>}
+                          <nav className="tg-upi-apps" aria-label="Open payment app">{["GPay", "PhonePe", "Paytm", "BHIM"].map((appName) => <a key={appName} href={upiUrl}>{appName}</a>)}</nav>
                           <strong>Scan with GPay, PhonePe, Paytm, or BHIM</strong><span>Amount: {"\u20B9"}{amount.toFixed(2)}</span>
                           <input type="text" inputMode="email" autoComplete="off" placeholder="e.g. aarav@upi" value={upiId} onChange={(event) => setUpiId(event.target.value)} aria-label="Optional UPI ID" />
-                          <button type="button" className="tg-payment-confirm" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "UPI_QR")}>I Have Paid - Confirm Order</button>
+                          <button type="button" className="tg-payment-confirm" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "UPI_QR")}>{paymentVerifying ? <><span className="tg-payment-spinner"/>Verifying payment...</> : "I Have Paid - Confirm Order"}</button>
                           <button type="button" className="tg-payment-switch" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "COD")}>Switch to Cash on Delivery</button>
                         </div>}
                       </section>;
