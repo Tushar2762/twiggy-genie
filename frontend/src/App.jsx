@@ -4095,17 +4095,6 @@ export default function App() {
                       const remainingSeconds = Math.max(0, Math.ceil(((preview.qrExpiresAt || 0) - paymentNow) / 1000));
                       const discountSavings = Number(preview.couponDiscount || 0);
                       const orderRef = preview.confirmationId || "order";
-                      const modules = Array.from({ length: 441 }, (_, cell) => {
-                        const x = cell % 21;
-                        const y = Math.floor(cell / 21);
-                        const finder = (ox, oy) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7 && (x === ox || x === ox + 6 || y === oy || y === oy + 6 || (x >= ox + 2 && x <= ox + 4 && y >= oy + 2 && y <= oy + 4));
-                        const inFinder = (ox, oy) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7;
-                        const reserved = inFinder(0, 0) || inFinder(14, 0) || inFinder(0, 14);
-                        const seed = `${preview.confirmationId || "order"}:${amount}:${x}:${y}`;
-                        let hash = 0;
-                        for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-                        return finder(0, 0) || finder(14, 0) || finder(0, 14) || (!reserved && ((Math.abs(hash) % 3) === 0));
-                      });
                       const upiUrl = `upi://pay?pa=twiggygenie@upi&pn=Twiggy%20Genie&am=${encodeURIComponent(amount.toFixed(2))}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
                       return <section className="tg-chat-payment-card" aria-label="Order payment options">
                         <header className="tg-payment-heading"><div className="tg-payment-brand"><strong>Twiggy Genie Pay</strong>{discountSavings > 0 && <span className="tg-savings-pill">Saved {"\u20B9"}{discountSavings.toFixed(2)}</span>}</div><span className="tg-payment-total">Pay {"\u20B9"}{amount.toFixed(2)}</span></header>
@@ -4120,9 +4109,10 @@ export default function App() {
                         </div>
                         {online && <div className="tg-inline-scanner">
                           <div className="tg-scanner-topline"><strong>Scan to pay securely</strong><span className="tg-countdown">{remainingSeconds > 0 ? `Expires in ${String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}` : "QR expired"}</span></div>
-                          {remainingSeconds > 0 ? <div className="tg-qr-frame"><span className="tg-qr-corner top-left"/><span className="tg-qr-corner top-right"/><span className="tg-qr-corner bottom-left"/><span className="tg-qr-corner bottom-right"/><div className="tg-qr-quiet"><svg className="tg-payment-qr" viewBox="0 0 21 21" role="img" aria-label={`UPI payment QR for ${amount.toFixed(2)} rupees`} shapeRendering="crispEdges"><title>{upiUrl}</title><rect width="21" height="21" fill="#ffffff" />{modules.map((active, moduleIndex) => active ? <rect key={moduleIndex} x={moduleIndex % 21} y={Math.floor(moduleIndex / 21)} width="1" height="1" fill="#111111" /> : null)}</svg><span className="tg-qr-scanline"/></div></div> : <button type="button" className="tg-qr-refresh" onClick={() => setMessages((current) => current.map((entry, entryIdx) => entryIdx === idx ? { ...entry, paymentCard: { ...entry.paymentCard, qrExpiresAt: Date.now() + 299000 } } : entry))}>Refresh QR</button>}
+                          {remainingSeconds > 0 ? <div className="tg-qr-frame"><span className="tg-qr-corner top-left"/><span className="tg-qr-corner top-right"/><span className="tg-qr-corner bottom-left"/><span className="tg-qr-corner bottom-right"/><div className="tg-qr-quiet"><img src="/imag/twiggy-upi-qr.png" alt="Twiggy Genie demo UPI QR code" className="tg-pay-qr-img" /><span className="tg-qr-scanline"/></div></div> : <button type="button" className="tg-qr-refresh" onClick={() => setMessages((current) => current.map((entry, entryIdx) => entryIdx === idx ? { ...entry, paymentCard: { ...entry.paymentCard, qrExpiresAt: Date.now() + 299000 } } : entry))}>Refresh QR</button>}
+                          <div className="tg-qr-payment-details"><strong>twiggygenie@upi</strong><span>Amount: {"\u20B9"}{amount.toFixed(2)}</span><small>Demo QR - No Real Money Charged</small></div>
                           <nav className="tg-upi-apps" aria-label="Open payment app">{["GPay", "PhonePe", "Paytm", "BHIM"].map((appName) => <a key={appName} href={upiUrl}>{appName}</a>)}</nav>
-                          <strong>Scan with GPay, PhonePe, Paytm, or BHIM</strong><span>Amount: {"\u20B9"}{amount.toFixed(2)}</span>
+                          <strong>Scan with GPay, PhonePe, Paytm, or BHIM</strong>
                           <input type="text" inputMode="email" autoComplete="off" placeholder="e.g. aarav@upi" value={upiId} onChange={(event) => setUpiId(event.target.value)} aria-label="Optional UPI ID" />
                           <button type="button" className="tg-payment-confirm" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "UPI_QR")}>{paymentVerifying ? <><span className="tg-payment-spinner"/>Verifying payment...</> : "I Have Paid - Confirm Order"}</button>
                           <button type="button" className="tg-payment-switch" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "COD")}>Switch to Cash on Delivery</button>
