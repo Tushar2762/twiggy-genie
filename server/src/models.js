@@ -125,6 +125,9 @@ const orderSchema = new mongoose.Schema(
     restaurantName: { type: String, required: true },
     items: { type: [cartItemSchema], required: true },
     totalAmount: { type: Number, required: true },
+    paymentMethod: { type: String, enum: ["COD", "UPI_QR", "CARD"], default: "COD" },
+    paymentStatus: { type: String, enum: ["PENDING", "PAID", "REFUND_INITIATED"], default: "PENDING" },
+    paymentId: { type: String, default: "" },
     etaMinutes: { type: Number, required: true },
     status: {
       type: String,

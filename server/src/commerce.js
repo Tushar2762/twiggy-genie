@@ -72,6 +72,9 @@ export function startOrderSimulator(orderId) {
         status: order.status,
         etaMinutes: order.etaMinutes,
         restaurantName: order.restaurantName,
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        paymentId: order.paymentId,
         timestamp: new Date().toISOString()
       });
 
@@ -557,13 +560,24 @@ export async function placeOrder(user, args = {}) {
   }
 
   const orderId = `ord_${crypto.randomBytes(5).toString("hex")}`;
+  const paymentMethod = ["COD", "UPI_QR", "CARD"].includes(String(args.paymentMethod || "").toUpperCase())
+    ? String(args.paymentMethod).toUpperCase()
+    : "COD";
+  const paymentStatus = ["PENDING", "PAID", "REFUND_INITIATED"].includes(String(args.paymentStatus || "").toUpperCase())
+    ? String(args.paymentStatus).toUpperCase()
+    : "PENDING";
+  const finalAmount = Number(args.finalAmount);
+  const orderTotal = Number.isFinite(finalAmount) && finalAmount >= 0 ? finalAmount : conf.totalAmount;
   const order = await Order.create({
     orderId,
     userId: user._id,
     restaurantId: conf.restaurantId,
     restaurantName: conf.restaurantName,
     items: conf.items,
-    totalAmount: conf.totalAmount,
+    totalAmount: orderTotal,
+    paymentMethod,
+    paymentStatus,
+    paymentId: String(args.paymentId || ""),
     etaMinutes: conf.etaMinutes,
     status: "PLACED",
     statusHistory: [{ status: "PLACED", timestamp: new Date() }]
@@ -593,6 +607,9 @@ export async function placeOrder(user, args = {}) {
     status: order.status,
     restaurantName: order.restaurantName,
     totalAmount: order.totalAmount,
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    paymentId: order.paymentId,
     etaMinutes: order.etaMinutes,
     items: order.items
   };
@@ -614,6 +631,9 @@ export async function trackOrder(user, args = {}) {
     restaurantName: order.restaurantName,
     status: order.status,
     totalAmount: order.totalAmount,
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    paymentId: order.paymentId,
     etaMinutes: order.etaMinutes,
     items: order.items,
     statusHistory: order.statusHistory

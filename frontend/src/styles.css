@@ -1983,3 +1983,31 @@ html[data-theme="dark"] .history-notice { color: #bbf7d0; background: #153126; b
     margin-bottom: 9px !important;
   }
 }
+.tg-chat-payment-card { width: 100%; max-width: 460px; box-sizing: border-box; padding: 16px; overflow-x: hidden; margin-top: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface, #fff); color: var(--text); }
+.tg-payment-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.tg-payment-total { flex: 0 0 auto; padding: 7px 10px; border-radius: 999px; background: rgba(238,100,51,.12); color: var(--brand-text, #b63d1c); font-weight: 750; }
+.tg-payment-lines { display: grid; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.tg-payment-line, .tg-payment-meta { display: flex; justify-content: space-between; gap: 12px; min-width: 0; font-size: 13px; }
+.tg-payment-line span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.tg-payment-meta { padding-top: 8px; color: var(--text-secondary); }
+.tg-coupon-line { color: #15803d; }
+.tg-payment-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.tg-payment-method, .tg-payment-confirm, .tg-payment-switch { min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--brand); border-radius: 10px; background: transparent; color: var(--brand-text, #b63d1c); font: inherit; font-weight: 700; cursor: pointer; }
+.tg-payment-online, .tg-payment-confirm { background: var(--brand, #ee6433); color: #fff; }
+.tg-inline-scanner { display: grid; justify-items: center; gap: 10px; margin-top: 16px; text-align: center; }
+.tg-qr-quiet { display: grid; place-items: center; width: max-content; padding: 12px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; }
+.tg-payment-qr { display: block; width: 176px; height: 176px; background: #ffffff; }
+.tg-inline-scanner > strong { font-size: 13px; }
+.tg-inline-scanner > span { font-size: 13px; color: var(--text-secondary); }
+.tg-inline-scanner > input { width: 100%; min-height: 44px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface, #fff); color: var(--text); font: inherit; }
+.tg-payment-confirm, .tg-payment-switch { width: 100%; }
+.tg-payment-switch { border-color: transparent; font-weight: 600; }
+@media (max-width: 768px) {
+  .tg-chat-payment-card { width: 100%; max-width: 100%; box-sizing: border-box; padding: 12px; overflow-x: hidden; }
+  .tg-payment-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tg-inline-scanner > input { font-size: 16px; }
+  .tg-payment-qr { width: 156px; height: 156px; }
+}
+@media (max-width: 480px) {
+  .tg-payment-actions { grid-template-columns: 1fr; gap: 8px; }
+}

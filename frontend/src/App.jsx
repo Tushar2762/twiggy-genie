@@ -2621,6 +2621,9 @@ export default function App() {
   ]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [pendingPaymentPreview, setPendingPaymentPreview] = useState(null);
+  const [upiId, setUpiId] = useState("");
+  const [paymentBusy, setPaymentBusy] = useState(false);
   const [cart, setCart] = useState({
     restaurantName: null,
     restaurantRating: null,
@@ -2909,6 +2912,37 @@ export default function App() {
       apiFetch("/api/memory")
         .then((r) => setMemory(r.memory || null))
         .catch(() => {});
+    }
+  }
+
+  async function submitPaymentChoice(preview, method) {
+    if (!preview?.confirmationId || paymentBusy) return;
+    setPaymentBusy(true);
+    try {
+      const paymentId = method === "UPI_QR" ? `TXN_${Date.now()}_${Math.random().toString(36).slice(2, 8).toUpperCase()}` : "";
+      const result = await apiFetch("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          confirmationId: preview.confirmationId,
+          finalAmount: preview.finalAmount,
+          paymentMethod: method,
+          paymentStatus: method === "UPI_QR" ? "PAID" : "PENDING",
+          paymentId,
+          reconfirmHighValue: Boolean(preview.requiresReconfirmation)
+        })
+      });
+      setPendingPaymentPreview(null);
+      setLiveOrder({ orderId: result.orderId, status: "PLACED", deliveryOtp: result.deliveryOtp || getFallbackOtp(result.orderId), etaMinutes: result.etaMinutes || 25, restaurantName: result.restaurantName || preview.restaurantName });
+      refreshOrderHistory();
+      setMessages((prev) => [...prev, {
+        role: "assistant",
+        content: method === "COD" ? "Payment Mode: Cash on Delivery - Pay on Delivery" : `Payment confirmed. Transaction ${paymentId}. Your order is placed.`,
+        traces: []
+      }]);
+    } catch (error) {
+      setMessages((prev) => [...prev, { role: "assistant", content: error.message || "Could not place the order.", traces: [] }]);
+    } finally {
+      setPaymentBusy(false);
     }
   }
 
@@ -3287,6 +3321,12 @@ export default function App() {
     const text = String(overrideText ?? input).trim();
     if (!text || sending) return;
 
+    if (pendingPaymentPreview && /^(?:yes|y|yeah|yep|ok|okay|confirm|ha|ho)[.!\s]*$/i.test(text)) {
+      setInput("");
+      setMessages((prev) => [...prev, { role: "user", content: text, traces: [] }, { role: "assistant", content: "Choose how you would like to pay:", traces: [], paymentCard: pendingPaymentPreview }]);
+      return;
+    }
+
     stopVoiceRecognition();
     setMobileTab("chat");
 
@@ -3530,6 +3570,22 @@ export default function App() {
               };
               return copy;
             });
+            if (ev.data.tool === "preview_order" && ev.data.result?.ok) {
+              const preview = ev.data.result;
+              const discount = Number(appliedCoupon?.discount || 0);
+              setPendingPaymentPreview({
+                ...preview,
+                coupon: appliedCoupon?.code || "",
+                couponDiscount: discount,
+                finalAmount: Math.max(0, Number(preview.totalAmount || 0) - discount)
+              });
+              setMessages((prev) => {
+                const copy = [...prev];
+                const last = copy[copy.length - 1];
+                copy[copy.length - 1] = { ...last, paymentPreview: { ...preview, coupon: appliedCoupon?.code || "", couponDiscount: discount, finalAmount: Math.max(0, Number(preview.totalAmount || 0) - discount) } };
+                return copy;
+              });
+            }
           } else if (ev.event === "token") {
             setMessages((prev) => {
               const copy = [...prev];
@@ -3941,6 +3997,11 @@ export default function App() {
                       </div>
                     )}
 
+                    {msg.paymentPreview && <div className="chat-confirm-actions"><button type="button" className="primary-pill-btn" onClick={() => {
+                      setPendingPaymentPreview(msg.paymentPreview);
+                      setMessages((prev) => [...prev, { role: "assistant", content: "Choose how you would like to pay:", traces: [], paymentCard: msg.paymentPreview }]);
+                    }}>Confirm Preview</button></div>}
+
                     {msg.pendingNonVegDish && (
                       <div className="chat-confirm-actions">
                         <button
@@ -4009,6 +4070,42 @@ export default function App() {
                         </button>
                       </div>
                     )}
+
+                    {msg.paymentCard && (() => {
+                      const preview = msg.paymentCard;
+                      const online = Boolean(preview.onlineExpanded);
+                      const amount = Number(preview.finalAmount ?? preview.totalAmount ?? 0);
+                      const modules = Array.from({ length: 441 }, (_, cell) => {
+                        const x = cell % 21;
+                        const y = Math.floor(cell / 21);
+                        const finder = (ox, oy) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7 && (x === ox || x === ox + 6 || y === oy || y === oy + 6 || (x >= ox + 2 && x <= ox + 4 && y >= oy + 2 && y <= oy + 4));
+                        const inFinder = (ox, oy) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7;
+                        const reserved = inFinder(0, 0) || inFinder(14, 0) || inFinder(0, 14);
+                        const seed = `${preview.confirmationId || "order"}:${amount}:${x}:${y}`;
+                        let hash = 0;
+                        for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+                        return finder(0, 0) || finder(14, 0) || finder(0, 14) || (!reserved && ((Math.abs(hash) % 3) === 0));
+                      });
+                      const upiUrl = `upi://pay?pa=twiggygenie@upi&pn=Twiggy%20Genie&am=${encodeURIComponent(amount.toFixed(2))}&cu=INR&tn=${encodeURIComponent(preview.confirmationId || "order")}`;
+                      return <section className="tg-chat-payment-card" aria-label="Order payment options">
+                        <header className="tg-payment-heading"><strong>Order Bill Summary</strong><span className="tg-payment-total">{"\u20B9"}{amount.toFixed(2)}</span></header>
+                        <div className="tg-payment-lines">{(preview.items || []).map((item, itemIndex) => <div className="tg-payment-line" key={`${item.dishId || item.name}-${itemIndex}`}><span>{item.quantity} x {item.name}</span><span>{"\u20B9"}{(Number(item.price || 0) * Number(item.quantity || 1)).toFixed(2)}</span></div>)}</div>
+                        <div className="tg-payment-meta"><span>Items</span><span>{"\u20B9"}{Number(preview.itemTotal || 0).toFixed(2)}</span></div>
+                        <div className="tg-payment-meta"><span>Taxes and delivery</span><span>{"\u20B9"}{(Number(preview.taxes || 0) + Number(preview.deliveryFee || 0)).toFixed(2)}</span></div>
+                        {preview.coupon && <div className="tg-payment-meta tg-coupon-line"><span>Coupon {preview.coupon}</span><span>-{"\u20B9"}{Number(preview.couponDiscount || 0).toFixed(2)}</span></div>}
+                        <div className="tg-payment-actions">
+                          <button type="button" className="tg-payment-method" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "COD")}>Cash on Delivery</button>
+                          <button type="button" className="tg-payment-method tg-payment-online" disabled={paymentBusy} onClick={() => setMessages((current) => current.map((entry, entryIdx) => entryIdx === idx ? { ...entry, paymentCard: { ...entry.paymentCard, onlineExpanded: true } } : entry))}>Pay Online</button>
+                        </div>
+                        {online && <div className="tg-inline-scanner">
+                          <div className="tg-qr-quiet"><svg className="tg-payment-qr" viewBox="0 0 21 21" role="img" aria-label={`UPI payment QR for ${amount.toFixed(2)} rupees`} shapeRendering="crispEdges"><title>{upiUrl}</title><rect width="21" height="21" fill="#ffffff" />{modules.map((active, moduleIndex) => active ? <rect key={moduleIndex} x={moduleIndex % 21} y={Math.floor(moduleIndex / 21)} width="1" height="1" fill="#111111" /> : null)}</svg></div>
+                          <strong>Scan with GPay, PhonePe, Paytm, or BHIM</strong><span>Amount: {"\u20B9"}{amount.toFixed(2)}</span>
+                          <input type="text" inputMode="email" autoComplete="off" placeholder="e.g. aarav@upi" value={upiId} onChange={(event) => setUpiId(event.target.value)} aria-label="Optional UPI ID" />
+                          <button type="button" className="tg-payment-confirm" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "UPI_QR")}>I Have Paid - Confirm Order</button>
+                          <button type="button" className="tg-payment-switch" disabled={paymentBusy} onClick={() => submitPaymentChoice(preview, "COD")}>Switch to Cash on Delivery</button>
+                        </div>}
+                      </section>;
+                    })()}
 
                     {dishCards.length > 0 && (
                       <>
